@@ -30,9 +30,19 @@ Số đo lấy từ buổi chạy thật đầu tiên trên Mattermost: lead + c
 | 4 | Hermes gửi mức suy nghĩ `medium`, model không nhận | Lỗi `HTTP 400 reasoning_effort "medium" is not supported` ở đầu mỗi phiên, rồi Hermes gửi lại | `agent.reasoning_effort = high` (trong `install\05-setup-agents.ps1`) |
 | 5 | Sinh tiêu đề phiên tốn thêm một lượt gọi model | `title_generation timed out after 30s` khi GPU đang bận | `auxiliary.title_generation.model_upgrade_enabled = false` (giữ tiêu đề tạo ngay, không gọi model) |
 | 6 | `connect_timeout` trong cấu hình MCP HTTP đã lỗi thời | Cảnh báo `connect_timeout is deprecated` | Bỏ khỏi `config\hermes\mcp-social-cms.yaml` |
+| 7 | **Lần giao việc thứ hai bị nuốt mất.** Bộ chống lặp (`gateway.bot_loop_guard`) tính theo cả kênh. Tin của chủ máy chỉ reset bộ đếm cho bot được @mention. Vì vậy khi coder vừa báo cho lead, lần lead giao tiếp cho coder trong vòng 10 phút bị coi là "trả lời câu trả lời" và bị bỏ | Lúc 21:10, lead giao `@ai-coder` nhưng coder im. Log riêng của coder: `Bot loop guard ended a bot exchange ... (reply_to_reply from <lead>)` | `bot_replies_expect_reply: true`, `max_hops: 6` cho cả 4 profile. Vòng lặp vẫn bị chặn bởi `max_hops`, `max_events` và quy tắc trong SOUL. `team-health.bat` giờ đọc log của cả 4 profile và đếm các tin bị bộ chống lặp bỏ. |
 
-### Đã đo nhưng giữ nguyên
-- **Mức suy nghĩ `low` hay `high`:** đo cùng một bước làm việc trên model, hai mức chênh nhau chỉ 60–90 token (khoảng 3 giây). Thời gian thực sự mất là do việc bị làm trùng và bot nhắc tên nhau qua lại (mục 1–2), không phải do mức suy nghĩ. Giữ `high` cho chất lượng.
+### Mức suy nghĩ: lead `low`, các agent làm việc `high`
+- Với một bước đơn lẻ, gọi thẳng model: `low` và `high` chênh nhau chỉ 60–90 token.
+- Nhưng **lead** có prompt hệ thống lớn và phải lập kế hoạch: ở `high`, một lần giao việc sinh ~7.400 token (90% là suy nghĩ ẩn), mất ~5 phút GPU. Ở `low` chỉ còn ~1.300 token, nội dung giao việc vẫn rõ ràng và đúng.
+- Kết quả: lead `agent.reasoning_effort = low`; coder / researcher / operator giữ `high` vì làm việc chuyên môn.
+
+### Kết quả kiểm tra sau khi sửa (2026-12-09 tối)
+| Bài | Trước khi sửa | Sau khi sửa |
+|---|---|---|
+| Tin chỉ gửi `@ai-coder` | Lead và coder cùng chạy, cùng sửa một file | Chỉ coder trả lời (84 giây) |
+| Lead giao 1 bước cho coder | Lead và coder xác nhận qua lại thêm 2–4 lượt | Giao 1 tin, coder báo 1 tin, lead tổng hợp 1 tin (8,4 phút, lead còn ở `high`) |
+| Lead giao 2 bước liên tiếp cho coder | Lần giao thứ hai bị nuốt mất (mục 7) | Đủ 2 bước, tổng **3 phút** (lead ở `low`) |
 - **Cache prompt của llama-server:** khi chỉ một agent chạy, phần lớn yêu cầu dùng lại cache (LCP similarity 0,9–0,99). Khi hai agent chạy xen kẽ, model phải đọc lại 15–72K token, mất 30–100 giây mỗi lần. Đây thêm một lý do phải tránh việc hai agent làm cùng lúc.
 
 ## Quy tắc khi vận hành

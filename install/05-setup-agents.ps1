@@ -22,6 +22,11 @@ $base = [ordered]@{
     'model.context_length'                   = '196608'
     'agent.reasoning_effort'                 = 'high'     # Qwen4 chat template accepts only low/high/xhigh ("medium" -> HTTP 400 + retry)
     'auxiliary.title_generation.model_upgrade_enabled' = 'false'  # keep the instant title; no extra model call on the one GPU slot
+    # The loop guard keys a whole channel, and a human message only resets it for the bot it @mentions. With the
+    # default (false) the lead's 2nd hand-off to a worker within 10 min of that worker's report was dropped as
+    # "reply_to_reply". Chatter is still capped by max_hops and by the "no confirm-only replies" rule in the SOULs.
+    'gateway.bot_loop_guard.bot_replies_expect_reply' = 'true'
+    'gateway.bot_loop_guard.max_hops'                 = '6'
     'delegation.max_concurrent_children'     = '1'
     'kanban.max_in_progress'                 = '1'        # Windows default is "no cap": one GPU -> one worker
     'kanban.max_in_progress_per_profile'     = '1'
@@ -52,6 +57,9 @@ foreach ($name in 'coder', 'researcher', 'operator') {
     # keep the shared local-model settings in sync
     foreach ($k in $base.Keys) { if ($k -notlike 'kanban.*') { Set-Cfg $name $k $base[$k] | Out-Null } }
 }
+# The lead only plans and hands work over: thinking "low" cut its output from ~7.4K to ~1.3K tokens per
+# hand-off with the same quality (docs\operations.md). The workers keep "high".
+Set-Cfg 'default' 'agent.reasoning_effort' 'low' | Out-Null
 foreach ($name in $descriptions.Keys) { Invoke-HermesCmd profile describe $name --text $descriptions[$name] | Out-Null }
 
 # 3. MCP servers per agent (appended once; edit runtime\hermes\profiles\<name>\config.yaml later if needed)

@@ -129,12 +129,28 @@ def main():
     if dup:
         print(f"!! {dup} time(s) two agents started on Mattermost within the same 2 minutes: possible duplicated work")
 
-    section("Hermes errors / warnings (grouped)")
-    c = grouped_log(os.path.join(HERMES, "logs", "errors.log"), since)
+    section("Hermes errors / warnings (grouped, all profiles)")
+    c = Counter()
+    for name, home in PROFILES.items():
+        for msg, n in grouped_log(os.path.join(home, "logs", "errors.log"), since).items():
+            c[f"[{name}] {msg}"] += n
     for msg, n in c.most_common(15):
         print(f"{n:>4}  {msg}")
     if not c:
         print("none")
+
+    section("Bot loop guard (messages from another bot that started no turn)")
+    g = Counter()
+    for name, home in PROFILES.items():
+        path = os.path.join(home, "logs", "agent.log")
+        for msg, n in grouped_log(path, since, levels=("INFO",)).items():
+            m = re.search(r"Bot loop guard ended a bot exchange .*\((\w+) from", msg)
+            if m:
+                g[f"{name} dropped a bot message: {m.group(1)}"] += n
+    for msg, n in g.most_common():
+        print(f"{n:>4}  {msg}")
+    print("none" if not g else "-- reply_to_reply / max_hops on a real hand-off = work silently lost; "
+                               "see docs\\operations.md")
 
     section("llama-server (newest log)")
     st = llama_stats()
