@@ -40,6 +40,9 @@ $base = [ordered]@{
     'gateway.bot_loop_guard.bot_replies_expect_reply' = 'true'
     # A department pipeline (lead -> A -> lead -> B -> lead ...) is one chain for the lead: every hand-off back is a hop.
     'gateway.bot_loop_guard.max_hops'                 = '12'
+    # Compress long sessions at 64K tokens instead of ~147K (75% floor of a 192K window): an operator session
+    # full of UI snapshots reached 84K, and every prompt-cache miss then re-reads it at ~500 tok/s.
+    'compression.threshold_tokens'           = '65536'
     'delegation.max_concurrent_children'     = '1'
     'kanban.max_in_progress'                 = '1'        # Windows default is "no cap": one GPU -> one worker
     'kanban.max_in_progress_per_profile'     = '1'

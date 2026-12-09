@@ -224,6 +224,9 @@ function Invoke-Start {
         $h = Get-Health
         if ($h -eq 200) {
             Write-Info ("Ready after {0:N0} s." -f ((Get-Date) - $t0).TotalSeconds) 'Green'
+            # llama uses every physical core (-t 20); at Normal priority a busy Chrome / ffmpeg / UI scan
+            # stalls its threads and generation drops from ~22 to <1 tok/s. AboveNormal keeps it ahead.
+            foreach ($proc in Get-LlamaServerProcs) { try { $proc.PriorityClass = 'AboveNormal' } catch { } }
             Show-Status
             return
         }
