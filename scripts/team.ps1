@@ -16,6 +16,11 @@ $env:HERMES_HOME = Join-Path $Root 'runtime\hermes'
 $HermesExe = Join-Path $env:HERMES_HOME 'bin\hermes.exe'
 if (-not (Test-Path $HermesExe)) { throw "Hermes not installed. Run install\04-install-hermes.ps1" }
 $env:Path = (Join-Path $env:HERMES_HOME 'bin') + ';' + $env:Path
+# Hermes prints UTF-8 (Vietnamese text, check marks, box lines). Without this, Windows PowerShell decodes it
+# with the console's OEM code page (437) and shows mojibake such as "Tß║ío" instead of "Tạo".
+$utf8 = New-Object System.Text.UTF8Encoding $false
+[Console]::OutputEncoding = $utf8
+$OutputEncoding = $utf8
 
 function Invoke-Hermes { & $HermesExe @args 2>&1 | ForEach-Object { "$_" } }
 function Get-GatewayProcs {

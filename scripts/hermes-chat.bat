@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 rem Usage: hermes-chat.bat [lead|coder|researcher|operator]   (default: lead)
 set "AGENT=%~1"
 if "%AGENT%"=="" set "AGENT=lead"
