@@ -22,8 +22,15 @@ powershell -ExecutionPolicy Bypass -File install\04-install-hermes.ps1
 powershell -ExecutionPolicy Bypass -File install\05-setup-agents.ps1
 # điền config\hermes\mattermost.local.env, rồi:
 powershell -ExecutionPolicy Bypass -File install\06-configure-mattermost.ps1
+# điền config\hermes\projects.local.env (token agent Social CMS của máy này), rồi:
+powershell -ExecutionPolicy Bypass -File install\07-link-projects.ps1
 ```
 Yêu cầu sẵn có: Windows 10/11, driver NVIDIA mới, Git, Node.js 20+ (npm), Python 3.14 (`py`), Chrome.
+
+Token **không** dùng chung giữa các máy:
+- **Bot Mattermost:** mỗi máy một bộ 4 bot riêng (xem `docs\mattermost-setup.md`). Hai gateway dùng chung một token thì cả hai cùng trả lời.
+- **Token agent Social CMS:** mỗi máy tạo một token riêng, đặt tên theo máy, để có thể thu hồi riêng.
+- **Mã nguồn dự án:** clone về máy mới. Nếu đường dẫn khác `E:\...`, sửa trong `projects\*\README.md` và `config\hermes\souls\lead.md`, `coder.md`.
 
 ## Chia việc giữa nhiều máy (sau này)
 Mỗi máy chỉ chạy tuần tự **một** model, nên có hai cách mở rộng:

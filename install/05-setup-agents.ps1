@@ -20,6 +20,7 @@ $base = [ordered]@{
     'model.base_url'                         = 'http://127.0.0.1:8080/v1'
     'model.api_key'                          = 'local-no-key'
     'model.context_length'                   = '196608'
+    'agent.reasoning_effort'                 = 'high'     # Qwen4 chat template accepts only low/high/xhigh ("medium" -> HTTP 400 + retry)
     'delegation.max_concurrent_children'     = '1'
     'kanban.max_in_progress'                 = '1'        # Windows default is "no cap": one GPU -> one worker
     'kanban.max_in_progress_per_profile'     = '1'

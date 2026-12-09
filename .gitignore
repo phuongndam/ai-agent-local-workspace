@@ -18,5 +18,8 @@ __pycache__/
 .venv/
 node_modules/
 
-# Agent working folders (each project can be its own repo)
-projects/
+# Agent working folders (each project can be its own repo); only the per-project notes are tracked
+projects/*
+!projects/README.md
+!projects/v5-landing-kit/
+!projects/social-cms-scheduler/

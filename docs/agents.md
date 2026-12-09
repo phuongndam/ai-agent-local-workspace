@@ -16,6 +16,11 @@ Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`).
 - **Mattermost**: bạn nhắn trong kênh team. Trưởng nhóm nhận việc, còn các agent khác trả lời khi được @mention (xem `docs\mattermost-setup.md`).
 - **Chat trực tiếp trong terminal**: `scripts\hermes-chat.bat coder` (hoặc `lead`, `researcher`, `operator`).
 
+## Dự án của chủ máy
+Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự tìm hiểu vào `hermes-notes.md` cùng chỗ. SOUL của Trưởng nhóm và coder đã có bảng dự án và quy tắc an toàn.
+- **Social CMS Scheduler:** MCP `social-cms` (HTTP, `?profile=lite` → tool `cms` + `cms_help`) gắn vào `default` (Trưởng nhóm) và `coder` bằng `install\07-link-projects.ps1`, khi đã có token agent.
+- **V5 Landing Kit:** chưa có MCP; agent chạy `node scripts\site.mjs ...` bằng tool terminal.
+
 ## Đã kiểm tra (2026-12-09)
 | Bài test | Kết quả | Thời gian |
 |---|---|---|

@@ -20,13 +20,14 @@ Một team AI agent chạy hoàn toàn trên máy Windows: model **Qwen4-35B-A3B
 Thứ tự thường dùng: `start-llama.bat`, rồi `start-team.bat`. Xong việc thì `kill-all-ai.bat` để trả lại toàn bộ GPU/RAM.
 
 ## Cài đặt (máy mới)
-Xem `docs\multi-machine.md`. Tóm tắt: chạy lần lượt `install\01` … `06`.
+Xem `docs\multi-machine.md`. Tóm tắt: chạy lần lượt `install\01` … `07`.
 
 ## Tài liệu
 - `docs\design.md`: thiết kế và các lựa chọn
 - `docs\llama-tuning.md`: số đo tốc độ, lý do chọn cấu hình, cách bật PCIe Gen3
 - `docs\mattermost-setup.md`: tạo bot và kết nối Mattermost
 - `docs\agents.md`: 4 agent, công cụ và MCP của từng agent
+- `projects\`: ghi chú vận hành các dự án của chủ máy mà team làm việc cùng (V5 Landing Kit, Social CMS)
 - `docs\multi-machine.md`: dựng trên máy 4060 Ti / 3090 khác, chuyển agent sang AI cloud
 
 ## Bảo mật

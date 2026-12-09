@@ -1,0 +1,9 @@
+mcp_servers:
+  social-cms:
+    url: "{{CMS_MCP_URL}}"
+    headers:
+      Authorization: "Bearer ${CMS_AGENT_TOKEN}"
+      X-Agent-Client: "hermes-local"
+    enabled: true
+    connect_timeout: 60
+    timeout: 120

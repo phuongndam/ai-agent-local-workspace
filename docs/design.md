@@ -107,6 +107,7 @@ Cài bản Windows chính thức; `%USERPROFILE%\.config\opencode\opencode.json`
 - Trưởng nhóm giao việc bằng **kanban** của Hermes (`kanban.max_in_progress = 1`), thay vì `delegate_task`.
 - Phát hiện card chạy PCIe Gen2 x8; chủ máy đã bật Gen3 trong BIOS (đọc prompt +11-19%, số đo trong `docs/llama-tuning.md`).
 - Chủ máy giảm context xuống **192K** (196.608 token, <200K): KV cache nhỏ đi một nửa, nhiều expert lên GPU hơn, sinh chữ +60% và đọc prompt +53% so với 400K.
+- 2026-12-09: Nối Mattermost thật (`chat.v5si.com`, kênh `~ai-team`, 4 bot). Thêm thư mục ghi chú `projects\<dự án>\` (được commit) cho 2 dự án của chủ máy, cùng `install\07-link-projects.ps1` gắn MCP `social-cms` (Social CMS, HTTP + token agent, profile lite) vào Trưởng nhóm và coder. V5 Landing Kit chưa có MCP; agent dùng CLI Node.
 
 ## 6. Phần để người dựng tự quyết
 - Con số offload, kiểu KV cache và dung lượng `--cache-ram` cuối cùng, sau khi đo VRAM và tốc độ thật.
@@ -114,6 +115,7 @@ Cài bản Windows chính thức; `%USERPROFILE%\.config\opencode\opencode.json`
 - Có bật MTP speculative decoding hay không (chỉ bật nếu đo thấy nhanh hơn).
 
 ## 7. Việc chủ máy cần làm sau
-- Tạo 4 bot account trong Mattermost (System Console → Integrations → Bot Accounts), rồi điền URL, token, user ID và channel ID vào `.env` theo `docs/mattermost-setup.md`.
+- ~~Tạo 4 bot account trong Mattermost~~ (đã làm 2026-12-09, xem `docs/mattermost-setup.md`).
+- Tạo token agent Social CMS cho máy này (Settings → Agent access, profile Lite), điền vào `config\hermes\projects.local.env`, chạy `install\07-link-projects.ps1` (xem `projects\social-cms-scheduler\README.md`).
 - Mở `scripts\start-chrome-agent.bat` một lần, đăng nhập các trang muốn agent dùng.
 - Khi lần đầu Windows-MCP xin quyền điều khiển máy: xác nhận trong hộp thoại.
