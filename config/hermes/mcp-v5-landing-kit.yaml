@@ -1,0 +1,7 @@
+mcp_servers:
+  v5-landing-kit:
+    command: "node"
+    args:
+      - "{{V5_ROOT}}/mcp/server.mjs"
+    enabled: true
+    timeout: 900

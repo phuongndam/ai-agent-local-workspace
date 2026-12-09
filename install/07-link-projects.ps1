@@ -8,7 +8,7 @@ $src = Join-Path $root 'config\hermes\projects.local.env'
 if (-not (Test-Path $src)) { throw "Missing $src. Copy config\hermes\projects.env.example to it and fill it in." }
 
 $v = @{}
-foreach ($line in Get-Content $src) {
+foreach ($line in Get-Content $src -Encoding UTF8) {
     if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*)\s*$') { $v[$Matches[1]] = $Matches[2].Trim() }
 }
 $hermesHome = Join-Path $root 'runtime\hermes'      # HERMES_HOME (see install\04-install-hermes.ps1)
@@ -20,7 +20,7 @@ function Get-ProfileHome([string]$name) {
 
 function Set-EnvLines([string]$file, [hashtable]$pairs) {
     $lines = @()
-    if (Test-Path $file) { $lines = @(Get-Content $file) }
+    if (Test-Path $file) { $lines = @(Get-Content $file -Encoding UTF8) }
     foreach ($k in $pairs.Keys) {
         $new = "$k=$($pairs[$k])"
         $idx = -1
@@ -32,7 +32,7 @@ function Set-EnvLines([string]$file, [hashtable]$pairs) {
 
 # Adds one server block (template file with a top-level mcp_servers: line) to a profile's config.yaml.
 function Add-McpServer([string]$cfg, [string]$serverName, [string]$block) {
-    $text = Get-Content $cfg -Raw
+    $text = Get-Content $cfg -Raw -Encoding UTF8
     if ($text -match "(?m)^  $([regex]::Escape($serverName)):") { return "already has $serverName (left unchanged)" }
     $utf8 = New-Object Text.UTF8Encoding $false
     if ($text -match '(?m)^mcp_servers:\s*$') {
@@ -54,7 +54,7 @@ $cmsProfiles = if ($v['CMS_PROFILES']) { $v['CMS_PROFILES'] -split '\s*,\s*' } e
 if (-not $cmsToken) {
     Write-Host 'social-cms: CMS_AGENT_TOKEN is empty - skipped. Create one in the app: Settings -> Agent access -> New token.' -ForegroundColor Yellow
 } else {
-    $block = (Get-Content (Join-Path $root 'config\hermes\mcp-social-cms.yaml') -Raw).Replace('{{CMS_MCP_URL}}', $cmsUrl)
+    $block = (Get-Content (Join-Path $root 'config\hermes\mcp-social-cms.yaml') -Raw -Encoding UTF8).Replace('{{CMS_MCP_URL}}', $cmsUrl)
     foreach ($p in $cmsProfiles) {
         $home_ = Get-ProfileHome $p
         $cfg = Join-Path $home_ 'config.yaml'
@@ -75,7 +75,21 @@ if (-not $cmsToken) {
 }
 
 # --- V5 Landing Kit (E:\Website\v5-landing-kit) ----------------------------------------------------
-# No MCP server yet: agents use its Node CLI (node scripts\site.mjs ...) through the terminal tool.
-# See projects\v5-landing-kit\README.md.
+# stdio MCP server inside the V5 repo (mcp\server.mjs): v5_status, v5_run (whitelisted CLI), v5_admin_read.
+$v5Root = if ($v['V5_ROOT']) { $v['V5_ROOT'] } else { 'E:\Website\v5-landing-kit' }
+$v5Profiles = if ($v['V5_PROFILES']) { $v['V5_PROFILES'] -split '\s*,\s*' } else { @('coder') }
+$v5Server = Join-Path $v5Root 'mcp\server.mjs'
+if (-not (Test-Path $v5Server)) {
+    Write-Host "v5-landing-kit: $v5Server not found - skipped (clone the V5 repo, then run this again)." -ForegroundColor Yellow
+} elseif (-not (Test-Path (Join-Path $v5Root 'node_modules\@modelcontextprotocol\sdk'))) {
+    Write-Host "v5-landing-kit: run 'npm ci' in $v5Root first (MCP SDK missing) - skipped." -ForegroundColor Yellow
+} else {
+    $block = (Get-Content (Join-Path $root 'config\hermes\mcp-v5-landing-kit.yaml') -Raw -Encoding UTF8).Replace('{{V5_ROOT}}', ($v5Root -replace '\\', '/'))
+    foreach ($p in $v5Profiles) {
+        $cfg = Join-Path (Get-ProfileHome $p) 'config.yaml'
+        if (-not (Test-Path $cfg)) { throw "Hermes profile '$p' not found ($cfg). Run install\05-setup-agents.ps1 first." }
+        Write-Host "v5-landing-kit -> ${p}: $(Add-McpServer $cfg 'v5-landing-kit' $block)" -ForegroundColor Green
+    }
+}
 
 Write-Host 'Done. Restart the team: scripts\stop-team.bat then scripts\start-team.bat'

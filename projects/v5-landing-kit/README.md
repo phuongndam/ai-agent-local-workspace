@@ -12,7 +12,12 @@ Bộ khung tạo nhanh website theo brand công ty của chủ máy. Website tĩ
 | Cần có | Node ≥ 22 (máy này: 24.20), Docker Desktop đang chạy. `node_modules` và `dist\` đã có sẵn. |
 
 ## Agent điều khiển dự án bằng gì
-**Chưa có MCP server.** Đã kiểm tra mã nguồn, mọi nhánh git và `node_modules` (2026-12-09). Agent dùng **CLI Node** qua tool terminal, với thư mục làm việc là gốc của site cần thao tác (bộ khung hoặc `projects\cav-site`):
+**MCP `v5-landing-kit`** (từ 2026-12-09, chỉ gắn cho **coder**): server stdio `mcp\server.mjs` trong repo V5, do Hermes viết. Đăng ký bằng `install\07-link-projects.ps1` (`V5_ROOT`, `V5_PROFILES` trong `config\hermes\projects.local.env`; cần `npm ci` trong repo V5 trước).
+- `v5_status`: chỉ đọc (project.json, Node, Docker, site local, site con).
+- `v5_run`: chạy lệnh trong danh sách cho phép, argv cố định, không có shell tự do. `check_content` là lệnh đọc; `start` / `stop` / `backup` / `pack` là lệnh ghi, bắt buộc `confirm: true`. Cờ này do agent tự đặt, nên quy tắc trong SOUL của coder là lớp bảo vệ thật: chỉ đặt khi chủ máy đã đồng ý.
+- `v5_admin_read`: đọc API `_admin` bằng GET. Phần cần đăng nhập dùng cookie phiên và CSRF do chủ máy tự cấp (`V5_ADMIN_COOKIE`, `V5_ADMIN_CSRF`); hiện **chưa cấp**.
+
+Không qua MCP thì agent vẫn dùng được **CLI Node** qua tool terminal, với thư mục làm việc là gốc của site cần thao tác (bộ khung hoặc `projects\cav-site`):
 
 | Lệnh | Việc | Loại |
 |---|---|---|
@@ -36,8 +41,10 @@ Trang quản trị `/_admin/` có API HTTP (`/_admin/api.php`, `/_admin/manage.p
 - Sửa xong thì kiểm tra bằng `site.mjs start --no-open` rồi `smoke.mjs` (phải đạt 26/26).
 
 ## Việc nên làm tiếp (đề xuất)
-Viết một MCP server nhỏ (stdio, Node) bọc `site.mjs` và API `_admin` (đọc trang/bài, tạo nháp, publish có duyệt). Khi đó Hermes, Claude và OpenCode dùng chung được như Social CMS. Đăng ký vào Hermes giống `config\hermes\mcp-social-cms.yaml`.
+- Commit thư mục `mcp\` và thay đổi `package.json` trong repo V5 (chủ máy quyết định), để máy khác clone về là có MCP.
+- Nếu cần agent sửa nội dung web: thêm tool ghi (tạo nháp trang/bài) có bước duyệt, giống Social CMS.
 
 ## Nhật ký
 - 2026-12-09: Đọc mã nguồn. Không thấy MCP/CLI dành cho agent; chỉ có các script Node ở trên. Đã giao Hermes đọc hiểu dự án và ghi tóm tắt vào `hermes-notes.md`.
-- 2026-12-09 (tối): chủ máy giao Hermes viết MCP server. Subagent của lead đã tạo `mcp\server.mjs` (stdio, 3 tool `v5_status`, `v5_run`, `v5_admin_read`), `mcp\test-client.mjs`, `mcp\hermes-mcp.yaml.example`, và thêm `@modelcontextprotocol/sdk` vào `package.json`. Các file này **chưa commit** trong repo V5 và **chưa đăng ký** vào Hermes, chờ chủ máy duyệt.
+- 2026-12-09 (tối): chủ máy giao Hermes viết MCP server. Subagent của lead đã tạo `mcp\server.mjs` (stdio, 3 tool `v5_status`, `v5_run`, `v5_admin_read`), `mcp\test-client.mjs`, `mcp\hermes-mcp.yaml.example`, và thêm `@modelcontextprotocol/sdk` vào `package.json`. Các file này **chưa commit** trong repo V5.
+- 2026-12-09 (22:00): chủ máy duyệt, đã đăng ký MCP `v5-landing-kit` cho coder. Hermes kết nối được (3 tool; server không hỗ trợ `server/discover` nên Hermes tự chuyển sang `initialize` kiểu cũ, chạy bình thường).

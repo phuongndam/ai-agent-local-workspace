@@ -19,7 +19,7 @@ Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`).
 ## Dự án của chủ máy
 Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự tìm hiểu vào `hermes-notes.md` cùng chỗ. SOUL của Trưởng nhóm và coder đã có bảng dự án và quy tắc an toàn.
 - **Social CMS Scheduler:** MCP `social-cms` (HTTP, `?profile=lite` → tool `cms` + `cms_help`) gắn vào `default` (Trưởng nhóm) và `coder` bằng `install\07-link-projects.ps1`, khi đã có token agent.
-- **V5 Landing Kit:** agent chạy `node scripts\site.mjs ...` bằng tool terminal. Từ 2026-12-09 có bản nháp MCP server (`mcp\server.mjs` trong repo V5, do Hermes viết), **chưa đăng ký** vào Hermes.
+- **V5 Landing Kit:** MCP `v5-landing-kit` (stdio, `mcp\server.mjs` trong repo V5) gắn vào **coder** bằng `install\07-link-projects.ps1`: `v5_status`, `v5_run` (lệnh trong danh sách cho phép, lệnh ghi cần chủ máy đồng ý), `v5_admin_read`.
 
 ## Đã kiểm tra (2026-12-09)
 | Bài test | Kết quả | Thời gian |

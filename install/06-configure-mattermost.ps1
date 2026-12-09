@@ -7,7 +7,7 @@ $src = Join-Path $root 'config\hermes\mattermost.local.env'
 if (-not (Test-Path $src)) { throw "Missing $src. Copy config\hermes\mattermost.env.example to it and fill it in." }
 
 $v = @{}
-foreach ($line in Get-Content $src) {
+foreach ($line in Get-Content $src -Encoding UTF8) {
     if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*)\s*$') { $v[$Matches[1]] = $Matches[2].Trim() }
 }
 foreach ($k in 'MATTERMOST_URL', 'MATTERMOST_ALLOWED_USERS', 'MATTERMOST_TEAM_CHANNEL') {
@@ -24,7 +24,7 @@ $agents = [ordered]@{
 
 function Set-EnvLines([string]$file, [hashtable]$pairs) {
     $lines = @()
-    if (Test-Path $file) { $lines = @(Get-Content $file) }
+    if (Test-Path $file) { $lines = @(Get-Content $file -Encoding UTF8) }
     foreach ($k in $pairs.Keys) {
         $new = "$k=$($pairs[$k])"
         $idx = -1

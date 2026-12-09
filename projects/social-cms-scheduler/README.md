@@ -45,8 +45,25 @@ Tên `op` chính xác luôn tra bằng `cms_help`, vì server có thể đổi.
 
 ## Quy tắc an toàn cho agent
 - **Được tự làm:** mọi thao tác đọc, `publish.check`, tạo / sửa bản nháp.
-- **Phải hỏi chủ máy trên Mattermost và chờ đồng ý:** `publish.schedule`, `publish.now`, `publish.retry`, `publish.cancel`, `posts.archive`, `media.import`.
-- Token đang ở chế độ **cần duyệt** (mặc định). Lịch đăng và lệnh đăng ngay của agent sẽ chờ người duyệt trong app. Không xin bật *Publish directly*.
+- **Được làm khi chủ máy đã giao việc lên lịch:** `publish.schedule`. Token ở chế độ **cần duyệt**, nên lịch của agent nằm trong hàng chờ duyệt; bài chỉ lên Facebook sau khi chủ máy bấm duyệt trong app.
+- **Phải hỏi chủ máy và chờ đồng ý cho đúng bài đó:** `publish.now`, `publish.retry`, `publish.cancel`, `posts.archive`, `media.import`.
+- Không xin bật *Publish directly*.
+
+## Quy trình team lên lịch bài lên trang Facebook
+| Bước | Ai | Việc |
+|---|---|---|
+| 1 | Chủ máy | Nhắn `@ai-lead` kế hoạch: chủ đề, số bài, ngày giờ (mặc định giờ Việt Nam, 9:00 / 19:00) |
+| 2 | ai-lead | Hỏi lại tối đa 1 câu nếu thiếu; giao `@ai-researcher` từng đợt tối đa 3 bài |
+| 3 | ai-researcher | `channels.list` / `channels.rules` → viết bài → `posts.create` → `publish.check` → `publish.schedule` (chờ duyệt) → báo bảng bài cho lead |
+| 4 | ai-lead | Tổng hợp một lần cho chủ máy, nhắc duyệt |
+| 5 | Chủ máy | Duyệt (hoặc sửa / bỏ) trong app: https://socialcms.v5si.com/w/main/dashboard. Bài lên trang Facebook đúng giờ |
+
+## Khi phần mềm lỗi: ai-coder sửa, Claude review
+1. Agent gặp lỗi phần mềm (tool lỗi, bài `failed`, MCP không kết nối) thì báo nguyên văn cho ai-lead. Lead giao `@ai-coder`.
+2. Coder **không đụng thư mục chính** `E:\Dev\CMS\social-cms-scheduler` (chủ máy có nhiều file đang sửa dở). Coder tạo worktree riêng:
+   `git -C E:\Dev\CMS\social-cms-scheduler worktree add E:\Dev\CMS\hermes-wt\<việc> -b hermes/<việc> main`
+3. Sửa nhỏ nhất, thêm test, chạy `npm test` trong `backend`, rồi commit cục bộ trên `hermes/<việc>`. Không push, không merge, không deploy.
+4. Lead báo chủ máy "chờ Claude review". Chủ máy mở Claude Code trong repo CMS (hoặc nhờ Claude ở `F:\AI-local-workspace`) để review nhánh `hermes/<việc>`: `git -C E:\Dev\CMS\hermes-wt\<việc> log -p main..HEAD`. Sau đó chủ máy tự quyết định merge và deploy.
 - Không in token ra chat, log hay file ghi chú.
 - Giới hạn: 60 lệnh/phút, 30 lệnh đăng/giờ mỗi token.
 
@@ -65,4 +82,6 @@ Tên `op` chính xác luôn tra bằng `cms_help`, vì server có thể đổi.
 | Agent chậm hoặc bối rối vì nhiều tool | Dùng `?profile=lite` (đã đặt sẵn). |
 
 ## Nhật ký
-- 2026-12-09: MCP production trả `401` khi không có token (endpoint sống). Đã có cấu hình Hermes. **Chưa tạo token agent** (chờ chủ máy), nên chưa gọi thử tool thật.
+- 2026-12-09: MCP production trả `401` khi không có token (endpoint sống). Đã có cấu hình Hermes.
+- 2026-12-09 (19:28): chủ máy duyệt, đã tạo token "Hermes local (EP2C602)" (Lite, 90 ngày, hết hạn 2027-03-09, không bật Publish directly) trong workspace `main`, đã nối cho lead + coder. Gọi thử chỉ đọc: OK; lúc đó workspace trống (0 kênh, 0 bài).
+- 2026-12-09 (22:00): chủ máy kết nối một trang Facebook vào workspace `main`.

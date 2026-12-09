@@ -65,9 +65,9 @@ foreach ($name in $descriptions.Keys) { Invoke-HermesCmd profile describe $name 
 # 3. MCP servers per agent (appended once; edit runtime\hermes\profiles\<name>\config.yaml later if needed)
 foreach ($name in 'researcher', 'operator') {
     $cfg = Join-Path $env:HERMES_HOME "profiles\$name\config.yaml"
-    $text = Get-Content $cfg -Raw
+    $text = Get-Content $cfg -Raw -Encoding UTF8
     if ($text -match '(?m)^mcp_servers:') { Write-Host "$name already has mcp_servers (left unchanged)"; continue }
-    $block = (Get-Content (Join-Path $root "config\hermes\mcp-$name.yaml") -Raw).Replace('{{ROOT}}', $rootFwd)
+    $block = (Get-Content (Join-Path $root "config\hermes\mcp-$name.yaml") -Raw -Encoding UTF8).Replace('{{ROOT}}', $rootFwd)
     [IO.File]::AppendAllText($cfg, $block, (New-Object Text.UTF8Encoding $false))
     Write-Host "added MCP servers to $name"
 }
