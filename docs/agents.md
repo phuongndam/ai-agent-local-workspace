@@ -13,13 +13,13 @@ Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`).
 - **Kanban** (bảng việc chung của Hermes): Trưởng nhóm tạo task và giao cho `coder` / `researcher` / `operator`. Dispatcher chạy trong gateway (`start-team.bat`) cứ 15 giây kiểm tra bảng và gọi đúng agent làm.
   - `kanban.max_in_progress = 1`: chỉ **một** task chạy tại một thời điểm, vì một GPU chỉ phục vụ được một agent.
   - Xem bảng: `scripts\status-team.bat` hoặc `runtime\hermes\bin\hermes.exe kanban list`.
-- **Mattermost**: bạn nhắn trong kênh team. Trưởng nhóm nhận việc, còn các agent khác trả lời khi được @mention (xem `docs\mattermost-setup.md`).
+- **Mattermost**: bạn nhắn `@ai-lead <việc>` trong kênh team; mỗi agent chỉ làm khi được @mention (xem `docs\mattermost-setup.md`). Theo dõi và các bất cập đã sửa: `docs\operations.md`, `scripts\team-health.bat`.
 - **Chat trực tiếp trong terminal**: `scripts\hermes-chat.bat coder` (hoặc `lead`, `researcher`, `operator`).
 
 ## Dự án của chủ máy
 Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự tìm hiểu vào `hermes-notes.md` cùng chỗ. SOUL của Trưởng nhóm và coder đã có bảng dự án và quy tắc an toàn.
 - **Social CMS Scheduler:** MCP `social-cms` (HTTP, `?profile=lite` → tool `cms` + `cms_help`) gắn vào `default` (Trưởng nhóm) và `coder` bằng `install\07-link-projects.ps1`, khi đã có token agent.
-- **V5 Landing Kit:** chưa có MCP; agent chạy `node scripts\site.mjs ...` bằng tool terminal.
+- **V5 Landing Kit:** agent chạy `node scripts\site.mjs ...` bằng tool terminal. Từ 2026-12-09 có bản nháp MCP server (`mcp\server.mjs` trong repo V5, do Hermes viết), **chưa đăng ký** vào Hermes.
 
 ## Đã kiểm tra (2026-12-09)
 | Bài test | Kết quả | Thời gian |

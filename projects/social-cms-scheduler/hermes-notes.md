@@ -33,3 +33,10 @@ App tạo nội dung bằng AI và đăng/lên lịch bài lên các kênh socia
 ## Nhật ký Hermes
 - 09/12/2026: Probe MCP production — server sống (405 với GET, 401 "agent token missing" với POST không token). Chưa có token nên chưa gọi thử tool thật. Ghi tóm tắt vào file này.
 - 09/12/2026 (phiên @coder): xác nhận `CMS_AGENT_TOKEN` chưa điền trong `projects.local.env`, profile coder chưa nối MCP `social-cms`; probe thêm `/api/agent/v1/tools` không token → 401. Đọc `deployment/README.md` mục *Agent access* (dòng 282+) khớp ghi chú.
+- 09/12/2026 (phiên @coder, sau khi chủ máy cấp token + nối MCP): gọi thử **chỉ đọc** qua tool `cms` — `cms_help` OK (liệt kê topics), `overview.get` OK (posts: scheduled 0, approval 0, failed 0, drafts 0, published 7d 0; channels 0 ok), `channels.list` OK (0 channels · 0 problems), `posts.list` limit 5 → "no posts match". → **Token hợp lệ, MCP hoạt động đúng**, nhưng workspace đang trống (chưa có kênh/bài nào) — cần chủ máy kết nối kênh social trong app trước khi đăng/lên lịch. Chưa thực hiện lệnh ghi nào.
+- 09/12/2026 (kiểm tra MCP thật — Trưởng nhóm): Token đã hoạt động. Gọi 4 op đọc qua MCP `social-cms`:
+  - `cms_help` → trả danh sách topic OK (21 topics).
+  - `overview.get` → now Wed Dec 9 12:33 UTC · scheduled 0 · awaiting approval 0 · failed 0 · drafts 0 · published 7d 0 · channels 0 ok.
+  - `channels.list` → 0 channels · 0 problems · 0 not checked.
+  - `posts.list` (limit 5) → "no posts match".
+  - **Kết luận:** MCP nối thành công, token hợp lệ, mọi op đọc trả response chuẩn. Tài khoản chưa có kênh social nào và chưa có bài nào.

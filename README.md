@@ -26,6 +26,7 @@ Xem `docs\multi-machine.md`. Tóm tắt: chạy lần lượt `install\01` … `
 - `docs\design.md`: thiết kế và các lựa chọn
 - `docs\llama-tuning.md`: số đo tốc độ, lý do chọn cấu hình, cách bật PCIe Gen3
 - `docs\mattermost-setup.md`: tạo bot và kết nối Mattermost
+- `docs\operations.md`: theo dõi team (`scripts\team-health.bat`), các bất cập đã tìm ra và cách sửa
 - `docs\agents.md`: 4 agent, công cụ và MCP của từng agent
 - `projects\`: ghi chú vận hành các dự án của chủ máy mà team làm việc cùng (V5 Landing Kit, Social CMS)
 - `docs\multi-machine.md`: dựng trên máy 4060 Ti / 3090 khác, chuyển agent sang AI cloud

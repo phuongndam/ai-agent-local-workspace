@@ -4,7 +4,7 @@ Team dùng **server Mattermost bạn đang có** (web, desktop, điện thoại 
 
 | Agent (profile Hermes) | Tên bot gợi ý | Phản hồi khi nào |
 |---|---|---|
-| Trưởng nhóm (`default`) | `ai-lead` | Mọi tin nhắn của bạn trong kênh team (không cần @), và DM |
+| Trưởng nhóm (`default`) | `ai-lead` | Khi được @mention, và DM (muốn lead trả lời không cần @: `LEAD_FREE_RESPONSE=true`) |
 | Lập trình viên (`coder`) | `ai-coder` | Khi được @mention, và DM |
 | Nghiên cứu web (`researcher`) | `ai-researcher` | Khi được @mention, và DM |
 | Điều khiển máy (`operator`) | `ai-operator` | Khi được @mention, và DM |
@@ -30,7 +30,7 @@ Team dùng **server Mattermost bạn đang có** (web, desktop, điện thoại 
 4. Bật model rồi bật team: `scripts\start-llama.bat`, sau đó `scripts\start-team.bat`.
 
 ## 4. Cách nói chuyện với team
-- Trong `~ai-team`: nhắn bình thường là Trưởng nhóm nhận việc, tự chia việc và @mention các agent khác.
+- Trong `~ai-team`: nhắn `@ai-lead <việc>` là Trưởng nhóm nhận việc, tự chia việc và @mention các agent khác. Nhắn riêng (DM) cho `ai-lead` thì không cần @.
 - Muốn giao trực tiếp: `@ai-coder sửa lỗi ...`, `@ai-researcher tìm ...`, `@ai-operator mở Excel và ...`.
 - Agent trả lời trong thread của tin nhắn.
 - Vì dùng chung một GPU, các agent **làm lần lượt**. Tin nhắn đến lúc đang bận sẽ xếp hàng.

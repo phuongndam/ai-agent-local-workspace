@@ -48,8 +48,12 @@ foreach ($name in $agents.Keys) {
         MATTERMOST_REQUIRE_MENTION  = 'true'
         MATTERMOST_ALLOW_BOTS       = 'mentions'     # other agents only when they @mention this one
     }
-    # The lead answers you in the team channel without an @mention; the others wait to be called.
-    if ($a.Free) { $pairs['MATTERMOST_FREE_RESPONSE_CHANNELS'] = $v['MATTERMOST_TEAM_CHANNEL'] }
+    # Default: every agent (the lead too) answers only when @mentioned (or in a DM). A free-response lead
+    # also picks up messages meant for another bot or a human, and the GPU then runs the same job twice.
+    # LEAD_FREE_RESPONSE=true in mattermost.local.env brings back "the lead answers without @".
+    if ($a.Free) {
+        $pairs['MATTERMOST_FREE_RESPONSE_CHANNELS'] = if ($v['LEAD_FREE_RESPONSE'] -eq 'true') { $v['MATTERMOST_TEAM_CHANNEL'] } else { '' }
+    }
     if ($v['BOT_USER_IDS']) { $pairs['MATTERMOST_BOT_USERS'] = $v['BOT_USER_IDS'] }
     Set-EnvLines (Join-Path $a.Home '.env') $pairs
     Write-Host "configured Mattermost for $name" -ForegroundColor Green

@@ -40,3 +40,4 @@ Viết một MCP server nhỏ (stdio, Node) bọc `site.mjs` và API `_admin` (�
 
 ## Nhật ký
 - 2026-12-09: Đọc mã nguồn. Không thấy MCP/CLI dành cho agent; chỉ có các script Node ở trên. Đã giao Hermes đọc hiểu dự án và ghi tóm tắt vào `hermes-notes.md`.
+- 2026-12-09 (tối): chủ máy giao Hermes viết MCP server. Subagent của lead đã tạo `mcp\server.mjs` (stdio, 3 tool `v5_status`, `v5_run`, `v5_admin_read`), `mcp\test-client.mjs`, `mcp\hermes-mcp.yaml.example`, và thêm `@modelcontextprotocol/sdk` vào `package.json`. Các file này **chưa commit** trong repo V5 và **chưa đăng ký** vào Hermes, chờ chủ máy duyệt.
