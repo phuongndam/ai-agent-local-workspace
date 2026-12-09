@@ -3,11 +3,11 @@
 #   run     (used by start) run the gateway in the current window
 #   stop    stop the gateway (graceful, then force)
 #   status  gateway + agents + kanban board
-#   chat    open an interactive chat with one agent: -Agent lead|coder|researcher|operator
+#   chat    open an interactive chat with one agent: -Agent lead|content|researcher|sales|coder|operator
 param(
     [ValidateSet('start', 'run', 'stop', 'status', 'chat')]
     [string]$Action = 'status',
-    [ValidateSet('lead', 'default', 'coder', 'researcher', 'operator')]
+    [ValidateSet('lead', 'default', 'content', 'researcher', 'sales', 'coder', 'operator')]
     [string]$Agent = 'lead'
 )
 $ErrorActionPreference = 'Stop'
@@ -48,7 +48,7 @@ switch ($Action) {
         Invoke-Hermes gateway list
     }
     'run' {
-        $Host.UI.RawUI.WindowTitle = 'HERMES-TEAM gateway (lead, coder, researcher, operator)'
+        $Host.UI.RawUI.WindowTitle = 'HERMES-TEAM gateway (lead, content, researcher, sales, coder, operator)'
         Write-Host 'HERMES-TEAM gateway. Stop with scripts\stop-team.bat or Ctrl+C.' -ForegroundColor White
         & $HermesExe gateway run
         if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1073741510) {

@@ -1,6 +1,6 @@
-# Configures the 4-agent Hermes team on top of the local llama-server. Idempotent: safe to re-run.
+# Configures the Hermes agent team (6 agents, 4 departments) on top of the local llama-server. Idempotent: safe to re-run.
 #   powershell -ExecutionPolicy Bypass -File install\05-setup-agents.ps1
-# Agents (Hermes profiles): default = lead (Truong nhom), coder, researcher, operator.
+# Agents (Hermes profiles): default = lead (dieu hanh); Marketing: content, researcher; Sales: sales; IT: coder, operator.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $rootFwd = $root -replace '\\', '/'
@@ -11,6 +11,18 @@ if (-not (Test-Path $hermes)) { throw 'Hermes not installed. Run install\04-inst
 function Invoke-HermesCmd { & $hermes @args 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '\S' } | Select-Object -Last 1 }
 function Set-Cfg([string]$profileName, [string]$key, [string]$value) {
     if ($profileName -eq 'default') { Invoke-HermesCmd config set $key $value } else { Invoke-HermesCmd -p $profileName config set $key $value }
+}
+# SOUL files are committed without the owner's name: {{OWNER_MENTION}} becomes @<OWNER_USERNAME> from the
+# gitignored config\hermes\mattermost.local.env (re-run this script after changing it).
+$ownerMention = '(chu may - OWNER_USERNAME chua dat)'
+$mmLocal = Join-Path $root 'config\hermes\mattermost.local.env'
+if (Test-Path $mmLocal) {
+    $line = Get-Content $mmLocal -Encoding UTF8 | Where-Object { $_ -match '^\s*OWNER_USERNAME\s*=\s*(\S+)' } | Select-Object -First 1
+    if ($line -and $line -match '=\s*(\S+)') { $ownerMention = '@' + $Matches[1] }
+}
+function Install-Soul([string]$name, [string]$dest) {
+    $text = [IO.File]::ReadAllText((Join-Path $root "config\hermes\souls\$name.md"), [Text.Encoding]::UTF8)
+    [IO.File]::WriteAllText($dest, $text.Replace('{{OWNER_MENTION}}', $ownerMention), (New-Object Text.UTF8Encoding $false))
 }
 
 # 1. Lead (default profile) -> local llama.cpp, 192K context, sequential work
@@ -26,7 +38,8 @@ $base = [ordered]@{
     # default (false) the lead's 2nd hand-off to a worker within 10 min of that worker's report was dropped as
     # "reply_to_reply". Chatter is still capped by max_hops and by the "no confirm-only replies" rule in the SOULs.
     'gateway.bot_loop_guard.bot_replies_expect_reply' = 'true'
-    'gateway.bot_loop_guard.max_hops'                 = '6'
+    # A department pipeline (lead -> A -> lead -> B -> lead ...) is one chain for the lead: every hand-off back is a hop.
+    'gateway.bot_loop_guard.max_hops'                 = '12'
     'delegation.max_concurrent_children'     = '1'
     'kanban.max_in_progress'                 = '1'        # Windows default is "no cap": one GPU -> one worker
     'kanban.max_in_progress_per_profile'     = '1'
@@ -40,20 +53,22 @@ $base = [ordered]@{
     'auxiliary.title_generation.model'       = 'qwen4-35b-a3b'
 }
 foreach ($k in $base.Keys) { Set-Cfg 'default' $k $base[$k] }
-Copy-Item (Join-Path $root 'config\hermes\souls\lead.md') (Join-Path $env:HERMES_HOME 'SOUL.md') -Force
+Install-Soul 'lead' (Join-Path $env:HERMES_HOME 'SOUL.md')
 foreach ($plat in 'cli', 'mattermost') { Invoke-HermesCmd tools enable --platform $plat kanban | Out-Null }
 
 # 2. Other agents: clone the lead's config, then give each its own SOUL and tools
 $descriptions = [ordered]@{
-    default    = 'Truong nhom (AI Lead): nhan yeu cau cua chu may, chia viec cho coder/researcher/operator, tong hop ket qua.'
-    coder      = 'Lap trinh vien (AI Coder): viet/sua code, chay lenh terminal, git, test, OpenCode.'
-    researcher = 'Nghien cuu web (AI Researcher): tim kiem, doc va thao tac trang web bang Playwright va Chrome cua agent.'
-    operator   = 'Dieu khien may (AI Operator): thao tac phan mem Windows bang chuot/ban phim that qua Windows-MCP va computer use.'
+    default    = 'Truong nhom (AI Lead): dieu hanh cac phong Marketing / Sales / IT, giao viec tuan tu, nhan ban giao, tong hop ket qua.'
+    coder      = 'Lap trinh vien (AI Coder, phong IT): viet/sua code cho cac phong, chay lenh terminal, git, test, OpenCode.'
+    researcher = 'Nghien cuu thi truong (AI Researcher, phong Marketing): tim kiem, doc va thao tac trang web bang Playwright va Chrome cua agent.'
+    operator   = 'Dieu khien may (AI Operator, phong IT): thao tac phan mem Windows bang chuot/ban phim that qua Windows-MCP va computer use.'
+    content    = 'Content Marketing (AI Content, phong Marketing): ke hoach noi dung, caption, dang/len lich bai tren Social CMS.'
+    sales      = 'Sales (AI Sales, phong Sales): chao hang, kich ban tra loi khach, theo doi so lieu bai dang (chi doc).'
 }
-foreach ($name in 'coder', 'researcher', 'operator') {
+foreach ($name in 'coder', 'researcher', 'operator', 'content', 'sales') {
     $home2 = Join-Path $env:HERMES_HOME "profiles\$name"
     if (-not (Test-Path $home2)) { Invoke-HermesCmd profile create $name --clone | Out-Null; Write-Host "created profile $name" }
-    Copy-Item (Join-Path $root "config\hermes\souls\$name.md") (Join-Path $home2 'SOUL.md') -Force
+    Install-Soul $name (Join-Path $home2 'SOUL.md')
     # keep the shared local-model settings in sync
     foreach ($k in $base.Keys) { if ($k -notlike 'kanban.*') { Set-Cfg $name $k $base[$k] | Out-Null } }
 }

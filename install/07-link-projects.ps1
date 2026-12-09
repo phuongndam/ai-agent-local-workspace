@@ -49,7 +49,7 @@ function Add-McpServer([string]$cfg, [string]$serverName, [string]$block) {
 # --- Social CMS Scheduler (E:\Dev\CMS\social-cms-scheduler) -------------------------------------
 $cmsUrl = if ($v['CMS_MCP_URL']) { $v['CMS_MCP_URL'] } else { 'https://socialcms.v5si.com/api/mcp?profile=lite' }
 $cmsToken = $v['CMS_AGENT_TOKEN']
-$cmsProfiles = if ($v['CMS_PROFILES']) { $v['CMS_PROFILES'] -split '\s*,\s*' } else { @('default', 'coder') }
+$cmsProfiles = if ($v['CMS_PROFILES']) { $v['CMS_PROFILES'] -split '\s*,\s*' } else { @('default', 'coder', 'researcher', 'content', 'sales') }
 
 if (-not $cmsToken) {
     Write-Host 'social-cms: CMS_AGENT_TOKEN is empty - skipped. Create one in the app: Settings -> Agent access -> New token.' -ForegroundColor Yellow

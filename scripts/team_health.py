@@ -21,7 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERMES = os.path.join(ROOT, "runtime", "hermes")
 PROFILES = {"lead": HERMES, "coder": os.path.join(HERMES, "profiles", "coder"),
             "researcher": os.path.join(HERMES, "profiles", "researcher"),
-            "operator": os.path.join(HERMES, "profiles", "operator")}
+            "operator": os.path.join(HERMES, "profiles", "operator"),
+            "content": os.path.join(HERMES, "profiles", "content"),
+            "sales": os.path.join(HERMES, "profiles", "sales")}
 
 
 def section(title):

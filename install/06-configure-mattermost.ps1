@@ -1,6 +1,6 @@
 # Writes Mattermost settings from config\hermes\mattermost.local.env into each agent's Hermes .env.
 #   powershell -ExecutionPolicy Bypass -File install\06-configure-mattermost.ps1
-# Agents: default profile = lead (Truong nhom), coder, researcher, operator.
+# Agents: default profile = lead, coder, researcher, operator, content, sales (a missing token = that agent skipped).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $src = Join-Path $root 'config\hermes\mattermost.local.env'
@@ -20,6 +20,8 @@ $agents = [ordered]@{
     coder      = @{ Home = (Join-Path $hermesHome 'profiles\coder'); Token = $v['CODER_TOKEN']; Free = $false }
     researcher = @{ Home = (Join-Path $hermesHome 'profiles\researcher'); Token = $v['RESEARCHER_TOKEN']; Free = $false }
     operator   = @{ Home = (Join-Path $hermesHome 'profiles\operator'); Token = $v['OPERATOR_TOKEN']; Free = $false }
+    content    = @{ Home = (Join-Path $hermesHome 'profiles\content'); Token = $v['CONTENT_TOKEN']; Free = $false }
+    sales      = @{ Home = (Join-Path $hermesHome 'profiles\sales'); Token = $v['SALES_TOKEN']; Free = $false }
 }
 
 function Set-EnvLines([string]$file, [hashtable]$pairs) {

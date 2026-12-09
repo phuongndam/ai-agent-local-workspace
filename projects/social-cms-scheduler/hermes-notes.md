@@ -40,3 +40,4 @@ App tạo nội dung bằng AI và đăng/lên lịch bài lên các kênh socia
   - `channels.list` → 0 channels · 0 problems · 0 not checked.
   - `posts.list` (limit 5) → "no posts match".
   - **Kết luận:** MCP nối thành công, token hợp lệ, mọi op đọc trả response chuẩn. Tài khoản chưa có kênh social nào và chưa có bài nào.
+- 09/12/2026: Test quy trình lên lịch — tạo nháp P2 (kênh A1, Facebook "Suonghach"), `publish.schedule` 10/12/2026 09:00 (+07:00) chờ duyệt. Lưu ý: CMS hiển thị giờ theo UTC ("Dec 10 02:00" = 09:00 VN), gửi kèm offset `+07:00` là đúng. Quy trình chạy được từ nháp → publish.check → schedule (chờ duyệt trong app).

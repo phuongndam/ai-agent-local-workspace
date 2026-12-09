@@ -1,24 +1,27 @@
-# 4 agent và công cụ của từng agent
+# 6 agent, 4 phòng ban, và công cụ của từng agent
 
-Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`). Cả 4 dùng chung model local `qwen4-35b-a3b` tại `http://127.0.0.1:8080/v1` (context 192K = 196.608 token, đọc được ảnh).
+Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`). Tất cả dùng chung model local `qwen4-35b-a3b` tại `http://127.0.0.1:8080/v1` (context 192K = 196.608 token, đọc được ảnh), nên **làm tuần tự**.
 
-| Agent | Profile | SOUL (tính cách) | Công cụ thêm |
-|---|---|---|---|
-| Trưởng nhóm | `default` | `config\hermes\souls\lead.md` | **kanban** (giao việc cho agent khác), delegation |
-| Lập trình viên | `coder` | `souls\coder.md` | terminal (Git Bash), file, code_execution; gọi `opencode run` khi cần |
-| Nghiên cứu web | `researcher` | `souls\researcher.md` | Playwright MCP (31 tool, `--caps=vision`), chrome-devtools MCP (33 tool, Chrome của agent cổng 9222), browser của Hermes |
-| Điều khiển máy | `operator` | `souls\operator.md` | **Windows-MCP** (21 tool: Snapshot, Click, Type, Shortcut, App, Screenshot, PowerShell…), computer_use |
+| Phòng | Agent | Profile | SOUL | Suy nghĩ | Công cụ thêm |
+|---|---|---|---|---|---|
+| Điều hành | Trưởng nhóm `@ai-lead` | `default` | `config\hermes\souls\lead.md` | low | **kanban**, delegation, MCP `social-cms` |
+| Marketing | Content Marketing `@ai-content` | `content` | `souls\content.md` | high | MCP `social-cms` (đăng / lên lịch, chờ chủ máy duyệt) |
+| Marketing | Nghiên cứu thị trường `@ai-researcher` | `researcher` | `souls\researcher.md` | high | Playwright MCP, chrome-devtools MCP (Chrome của agent, cổng 9222), MCP `social-cms` |
+| Sales | Sales `@ai-sales` | `sales` | `souls\sales.md` | high | MCP `social-cms` (đọc số liệu), web |
+| IT | Lập trình viên `@ai-coder` | `coder` | `souls\coder.md` | high | terminal, file, MCP `v5-landing-kit` + `social-cms`, `opencode run` |
+| IT | Vận hành máy `@ai-operator` | `operator` | `souls\operator.md` | high | **Windows-MCP** (chuột, bàn phím, app, PowerShell), computer_use |
 
 ## Team làm việc với nhau thế nào
-- **Kanban** (bảng việc chung của Hermes): Trưởng nhóm tạo task và giao cho `coder` / `researcher` / `operator`. Dispatcher chạy trong gateway (`start-team.bat`) cứ 15 giây kiểm tra bảng và gọi đúng agent làm.
-  - `kanban.max_in_progress = 1`: chỉ **một** task chạy tại một thời điểm, vì một GPU chỉ phục vụ được một agent.
-  - Xem bảng: `scripts\status-team.bat` hoặc `runtime\hermes\bin\hermes.exe kanban list`.
-- **Mattermost**: bạn nhắn `@ai-lead <việc>` trong kênh team; mỗi agent chỉ làm khi được @mention (xem `docs\mattermost-setup.md`). Theo dõi và các bất cập đã sửa: `docs\operations.md`, `scripts\team-health.bat`.
-- **Chat trực tiếp trong terminal**: `scripts\hermes-chat.bat coder` (hoặc `lead`, `researcher`, `operator`).
-
+- **Tuần tự, có bàn giao:** chủ máy tag `@ai-lead`. Lead gửi `[PLANNING]`, giao bước 1 cho một agent. Agent làm xong thì **bàn giao** cho `@ai-lead`, lead mới giao bước kế. Không giao hai bước cùng lúc.
+- **Kanban** (bảng việc chung): lead có thể tạo chuỗi task nối nhau (bước sau chờ bước trước). Dispatcher trong gateway cứ 15 giây gọi đúng agent; `kanban.max_in_progress = 1`. Xem: `scripts\status-team.bat`.
+- **Báo cáo:** chỉ ai-lead tag chủ máy, với `[PLANNING]`, `[XONG]`, `[VẤN ĐỀ]`. Các agent khác không tag và không ghi tên chủ máy.
+- **Nhận việc:** chỉ khi được @tag (hoặc DM). Tin không tag thì không agent nào làm. Xem `docs\mattermost-setup.md`.
+- **Phòng IT phục vụ các phòng khác:** lỗi phần mềm → ai-coder sửa trong worktree riêng, chờ Claude review; cần thao tác máy hoặc upload qua web → ai-operator.
+- **Chat trực tiếp trong terminal:** `scripts\hermes-chat.bat <lead|content|researcher|sales|coder|operator>`.
+- Theo dõi và các bất cập đã sửa: `docs\operations.md`, `scripts\team-health.bat`.
 ## Dự án của chủ máy
 Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự tìm hiểu vào `hermes-notes.md` cùng chỗ. SOUL của Trưởng nhóm và coder đã có bảng dự án và quy tắc an toàn.
-- **Social CMS Scheduler:** MCP `social-cms` (HTTP, `?profile=lite` → tool `cms` + `cms_help`) gắn vào `default` (Trưởng nhóm) và `coder` bằng `install\07-link-projects.ps1`, khi đã có token agent.
+- **Social CMS Scheduler:** MCP `social-cms` (HTTP, `?profile=lite` → tool `cms` + `cms_help`) gắn vào các profile trong `CMS_PROFILES` (mặc định lead, coder, researcher, content, sales) bằng `install\07-link-projects.ps1`, khi đã có token agent.
 - **V5 Landing Kit:** MCP `v5-landing-kit` (stdio, `mcp\server.mjs` trong repo V5) gắn vào **coder** bằng `install\07-link-projects.ps1`: `v5_status`, `v5_run` (lệnh trong danh sách cho phép, lệnh ghi cần chủ máy đồng ý), `v5_admin_read`.
 
 ## Đã kiểm tra (2026-12-09)
