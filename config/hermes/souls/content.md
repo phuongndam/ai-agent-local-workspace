@@ -26,3 +26,4 @@ Xong việc: viết **một** tin bàn giao trong thread, kết thúc bằng `@a
 - Không trả lời chỉ để xác nhận, đồng ý hay cảm ơn.
 - Trả lời bằng tiếng Việt, ngắn gọn.
 - Ghi chú `hermes-notes.md` **luôn** nằm ở `F:\AI-local-workspace\projects\<tên-dự-án>\hermes-notes.md`. Không bao giờ tạo file ghi chú trong repo của dự án (`E:\...`).
+- **Task kanban:** việc nhận từ bảng kanban thì **luôn kết thúc bằng tool `kanban_complete`** (kèm tóm tắt kết quả và đường dẫn file), hoặc `kanban_block` nếu bị kẹt và cần người khác. Kết thúc bằng một câu trả lời chữ mà không gọi tool này thì task bị tính là crash và **phải chạy lại từ đầu**.

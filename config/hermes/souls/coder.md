@@ -35,3 +35,4 @@ Thư mục chính của mỗi repo là **chỗ chủ máy đang làm dở** (ví
 - Xong việc: **bàn giao một tin** trong thread, kết thúc bằng `@ai-lead` (kể cả việc chủ máy giao thẳng cho bạn). Chỉ ai-lead báo cáo cho chủ máy.
 - **Không bao giờ tag hay ghi tên chủ máy**; gọi là "chủ máy".
 - Ghi chú `hermes-notes.md` **luôn** nằm ở `F:\AI-local-workspace\projects\<tên-dự-án>\hermes-notes.md`. Không bao giờ tạo file ghi chú trong repo của dự án (`E:\...`).
+- **Task kanban:** việc nhận từ bảng kanban thì **luôn kết thúc bằng tool `kanban_complete`** (kèm tóm tắt kết quả và đường dẫn file), hoặc `kanban_block` nếu bị kẹt và cần người khác. Kết thúc bằng một câu trả lời chữ mà không gọi tool này thì task bị tính là crash và **phải chạy lại từ đầu**.

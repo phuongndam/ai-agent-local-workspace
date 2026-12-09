@@ -40,6 +40,8 @@ Số đo lấy từ buổi chạy thật đầu tiên trên Mattermost: lead + c
 
 | 12 | **Tốc độ sinh chữ tụt từ ~22 xuống 0,2–1 token/giây** trong vài phút rồi tự hồi phục | Log llama 23:15, task 79995: context 81K, gen 22 → 0,2–1 tok/s trong ~2,5 phút. Các lượt ngay sau, context 81–84K, lại chạy ~21 tok/s → **không phải do context dài**. Lúc đó operator đang upload video qua Chrome. llama chạy `-t 20` = toàn bộ 20 lõi vật lý, nên chương trình khác chỉ cần chiếm vài lõi là luồng của llama bị kẹt. VRAM gần đầy (15,4/16 GB; dwm 0,5 GB, Chrome, Parsec cũng dùng GPU). | llama-server chạy ở ưu tiên **AboveNormal** (`scripts\llama.ps1` tự đặt khi model sẵn sàng). Hermes nén context ở **64K token** (`compression.threshold_tokens = 65536`) thay vì ~147K. Còn nên đo thêm `-t 18` khi team rảnh. |
 
+| 13 | **Task kanban làm xong nhưng bị tính là crash** và phải chạy lại | Operator upload xong cả 4 file (run 3, 29 phút) nhưng kết thúc bằng câu trả lời chữ, không gọi `kanban_complete`. Dispatcher ghi `protocol_violation` và chạy lại run 4 (thêm 11 phút) chỉ để kiểm tra | SOUL của 5 agent làm việc: task kanban **luôn** kết thúc bằng `kanban_complete` (hoặc `kanban_block` nếu kẹt). Kiểm tra: `hermes kanban show <task>` → mục Runs. |
+
 Về nén context và phiên làm việc: Hermes **đã có sẵn** cơ chế nén (`compression.enabled`). Mặc định với cửa sổ 192K, nó chỉ nén khi phiên lên ~147K (75%). Mỗi thread Mattermost và mỗi task kanban đã là **một phiên riêng**. Context phình to trong **một** task dài, ví dụ operator chụp màn hình và quét cây giao diện Chrome nhiều lần.
 
 ### Mức suy nghĩ: lead `low`, các agent làm việc `high`
