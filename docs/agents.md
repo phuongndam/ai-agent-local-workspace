@@ -1,6 +1,6 @@
 # 4 agent và công cụ của từng agent
 
-Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`). Cả 4 dùng chung model local `qwen4-35b-a3b` tại `http://127.0.0.1:8080/v1` (context 400K, đọc được ảnh).
+Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`). Cả 4 dùng chung model local `qwen4-35b-a3b` tại `http://127.0.0.1:8080/v1` (context 192K = 196.608 token, đọc được ảnh).
 
 | Agent | Profile | SOUL (tính cách) | Công cụ thêm |
 |---|---|---|---|

@@ -7,7 +7,7 @@
     Alias          = 'qwen4-35b-a3b'  # model name clients use
     Host           = '127.0.0.1'      # use 0.0.0.0 + ApiKeyFile to serve other machines on the LAN
     Port           = 8080
-    CtxSize        = 400000           # 400K tokens (model native max: 1,048,576)
+    CtxSize        = 196608           # 192K tokens (<200K; model native max: 1,048,576). 400000 also works, slower
     Parallel       = 1                # one request at a time: agents queue (sequential)
     Batch          = 2048             # -b  } 2048/2048 doubles prompt speed here (PCIe-bound expert copies),
     UBatch         = 2048             # -ub }  costs ~3 tok/s generation (PCIe Gen3); 1024 = balanced. See docs\llama-tuning.md

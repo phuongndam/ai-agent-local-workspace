@@ -18,9 +18,9 @@
       },
       "models": {
         "qwen4-35b-a3b": {
-          "name": "Qwen4 35B-A3B (local, 400K, vision)",
+          "name": "Qwen4 35B-A3B (local, 192K, vision)",
           "limit": {
-            "context": 400000,
+            "context": 196608,
             "output": 32768
           },
           "capabilities": {

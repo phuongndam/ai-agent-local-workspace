@@ -1,12 +1,12 @@
 # llama-server settings for a 24GB card (RTX 3090). NOT YET TESTED on that machine:
 # measure with scripts\status-llama.bat after the first start and adjust.
 @{
-    Quant          = 'IQ3_XXS'        # 14.0 GB on GPU; leaves ~8 GB for 400K KV + vision + buffers
+    Quant          = 'IQ3_XXS'        # 14.0 GB on GPU; leaves ~8 GB for KV (192K q8_0 ~2.2 GB) + vision + buffers
     Vision         = $true
     Alias          = 'qwen4-35b-a3b'
     Host           = '127.0.0.1'
     Port           = 8080
-    CtxSize        = 400000
+    CtxSize        = 196608
     Parallel       = 1
     Batch          = 2048
     UBatch         = 512              # raise to 2048 if experts end up on CPU

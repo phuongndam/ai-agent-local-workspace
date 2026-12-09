@@ -7,7 +7,7 @@ Dự án này là một git repo, nên clone sang máy khác rồi chạy các s
 |---|---|---|---|
 | Máy 1 (đã dựng) | RTX 4060 Ti 16GB, PCIe Gen3 x8, 80GB DDR3 | `rtx4060ti-16gb` | Nửa số expert chạy trên CPU; xem `docs\llama-tuning.md` |
 | Máy 2 | RTX 4060 Ti 16GB | `rtx4060ti-16gb` | Nếu CPU có AVX2 và PCIe Gen3/4 thì sẽ nhanh hơn máy 1; đo lại |
-| Máy 3 | RTX 3090 24GB | `rtx3090-24gb` | IQ3_XXS 14GB + KV 400K q8_0 (~4,3GB) + vision có thể vừa hết trong GPU, nhanh hơn nhiều. Chưa thử |
+| Máy 3 | RTX 3090 24GB | `rtx3090-24gb` | IQ3_XXS 14GB + KV 192K q8_0 (~2,2GB) + vision gần như chắc chắn vừa hết trong GPU, nhanh hơn nhiều. Chưa thử |
 
 Script tự chọn profile theo VRAM (≥ 23GB thì dùng `rtx3090-24gb`). Muốn ép chọn thì tạo `config\machine.local.ps1` từ file `.example`.
 

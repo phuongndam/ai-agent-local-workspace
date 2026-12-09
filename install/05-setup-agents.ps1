@@ -13,13 +13,13 @@ function Set-Cfg([string]$profileName, [string]$key, [string]$value) {
     if ($profileName -eq 'default') { Invoke-HermesCmd config set $key $value } else { Invoke-HermesCmd -p $profileName config set $key $value }
 }
 
-# 1. Lead (default profile) -> local llama.cpp, 400K context, sequential work
+# 1. Lead (default profile) -> local llama.cpp, 192K context, sequential work
 $base = [ordered]@{
     'model.default'                          = 'qwen4-35b-a3b'
     'model.provider'                         = 'custom'
     'model.base_url'                         = 'http://127.0.0.1:8080/v1'
     'model.api_key'                          = 'local-no-key'
-    'model.context_length'                   = '400000'
+    'model.context_length'                   = '196608'
     'delegation.max_concurrent_children'     = '1'
     'kanban.max_in_progress'                 = '1'        # Windows default is "no cap": one GPU -> one worker
     'kanban.max_in_progress_per_profile'     = '1'

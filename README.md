@@ -1,6 +1,6 @@
 # AI local workspace: Qwen4 + llama.cpp + Hermes Agent team + OpenCode
 
-Một team AI agent chạy hoàn toàn trên máy Windows: model **Qwen4-35B-A3B** (context 400K, đọc được ảnh) qua **llama.cpp**, **4 agent Hermes** (Trưởng nhóm, Lập trình viên, Nghiên cứu web, Điều khiển máy) chat qua **Mattermost**, cộng thêm **OpenCode** và các MCP để điều khiển Windows và trình duyệt.
+Một team AI agent chạy hoàn toàn trên máy Windows: model **Qwen4-35B-A3B** (context 192K, đọc được ảnh) qua **llama.cpp**, **4 agent Hermes** (Trưởng nhóm, Lập trình viên, Nghiên cứu web, Điều khiển máy) chat qua **Mattermost**, cộng thêm **OpenCode** và các MCP để điều khiển Windows và trình duyệt.
 
 ## Dùng hằng ngày (thư mục `scripts\`)
 | File | Việc |

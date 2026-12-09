@@ -1,12 +1,23 @@
 # Tinh chỉnh llama.cpp: số đo thật trên máy 4060 Ti
 
-Đo ngày 2026-12-09, llama.cpp b13091 (CUDA 13.5), Qwen4-35B-A3B GSQ-RCO **IQ3_XXS**, n-gram BF16, mmproj trên GPU, context **400K**, `--parallel 1`.
+Đo ngày 2026-12-09, llama.cpp b13091 (CUDA 13.5), Qwen4-35B-A3B GSQ-RCO **IQ3_XXS**, n-gram BF16, mmproj trên GPU, `--parallel 1`. Context hiện tại: **196.608 token (192K)**. Các số đo ban đầu dùng 400K.
 
 Máy: RTX 4060 Ti 16GB (**PCIe Gen3 x8** từ 2026-12-09, trước đó Gen2), 2× Xeon E5-2680 v2 (không AVX2), 80GB DDR3-1066.
 
 Đo lại máy khác hoặc sau khi đổi cấu hình: chạy `scripts\start-llama.bat`, rồi `scripts\bench-llama.bat`.
 
-## Kết quả với PCIe Gen3 (hiện tại)
+## Context 192K + PCIe Gen3 (hiện tại)
+
+| Cấu hình | Expert trên CPU | Sinh chữ (prompt ngắn) | Đọc prompt (24K token) | Sinh chữ sau 24K context |
+|---|---|---|---|---|
+| A: KV q8_0, `-ub 512` | 9/40 layer | 30,3 tok/s | 475 tok/s | 17,1 tok/s |
+| C: KV q8_0, `-ub 1024` | 10/40 | 29,1 tok/s | 652 tok/s | 17,9 tok/s |
+| **D: KV q8_0, `-b 2048 -ub 2048`** (đang dùng) | 13/40 | 25,1 tok/s | **824 tok/s** | **21,9 tok/s** |
+
+KV cache ở 192K chỉ bằng một nửa so với 400K (~2,2GB thay vì ~4,3GB ở q8_0). VRAM dư ra cho phép đưa thêm 11-12 layer expert lên GPU. So với 400K (cùng cấu hình D): sinh chữ **+60%** (15,7 → 25,1), đọc prompt **+53%** (540 → 824). Thực tế: lượt đầu của OpenCode giảm từ 45 xuống 26 giây.
+Muốn quay lại 400K: đặt `CtxSize = 400000` trong profile, `context_length` trong Hermes (`install\05-setup-agents.ps1`) và `limit.context` trong `config\opencode\opencode.json`.
+
+## Context 400K + PCIe Gen3
 
 | Cấu hình | Sinh chữ (prompt ngắn) | Đọc prompt (24K token) | Sinh chữ sau 24K context |
 |---|---|---|---|
@@ -39,9 +50,9 @@ Gen3 tăng tốc đọc prompt 11-19% và sinh chữ ~2-10% so với Gen2. Mức
 - MTP speculative decoding chậm hơn 3 lần trên máy này (expert nằm trên CPU), nên tắt.
 
 ## Ước lượng thời gian
-- Lượt đầu của một agent (prompt hệ thống + tool ~15-25K token): khoảng 30-60 giây.
+- Lượt đầu của một agent (prompt hệ thống + tool ~15-25K token): khoảng 20-40 giây ở 192K (30-60 giây ở 400K).
 - Các lượt sau dùng lại cache, chỉ đọc phần mới, nên nhanh hơn nhiều. `--cache-ram 16384` giữ cache của từng agent khi chuyển qua lại.
-- Đọc đầy 400K token: khoảng 15-20 phút (và chậm dần khi context lớn lên). 400K là **giới hạn tối đa**, không phải mức nên dùng thường xuyên.
+- Đọc đầy 192K token: khoảng 4-6 phút (chậm dần khi context lớn lên). Đó là **giới hạn tối đa**, không phải mức nên dùng thường xuyên; Hermes tự nén lịch sử khi gần đầy.
 
 ## PCIe Gen3 (đã bật)
 Bo ASRock Rack EP2C602 + Xeon E5 v2: BIOS P1.80 → **Advanced → North Bridge Configuration** → `PCIE3 Link Speed` và `PCIE4 & PCIE5 Link Speed` = **Gen3** (card ở khe nối CPU1, Root Port 3A).
