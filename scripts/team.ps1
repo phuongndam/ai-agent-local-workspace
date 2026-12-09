@@ -1,0 +1,77 @@
+# Control script for the Hermes agent team. Actions:
+#   start   make sure llama-server is up, then open the HERMES-TEAM window (one gateway for all 4 agents)
+#   run     (used by start) run the gateway in the current window
+#   stop    stop the gateway (graceful, then force)
+#   status  gateway + agents + kanban board
+#   chat    open an interactive chat with one agent: -Agent lead|coder|researcher|operator
+param(
+    [ValidateSet('start', 'run', 'stop', 'status', 'chat')]
+    [string]$Action = 'status',
+    [ValidateSet('lead', 'default', 'coder', 'researcher', 'operator')]
+    [string]$Agent = 'lead'
+)
+$ErrorActionPreference = 'Stop'
+$Root = Split-Path $PSScriptRoot -Parent
+$env:HERMES_HOME = Join-Path $Root 'runtime\hermes'
+$HermesExe = Join-Path $env:HERMES_HOME 'bin\hermes.exe'
+if (-not (Test-Path $HermesExe)) { throw "Hermes not installed. Run install\04-install-hermes.ps1" }
+$env:Path = (Join-Path $env:HERMES_HOME 'bin') + ';' + $env:Path
+
+function Invoke-Hermes { & $HermesExe @args 2>&1 | ForEach-Object { "$_" } }
+function Get-GatewayProcs {
+    @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine -match 'hermes' -and $_.CommandLine -match 'gateway\s+run' })
+}
+function Test-Llama {
+    try { return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:8080/health').StatusCode -eq 200 } catch { return $false }
+}
+
+switch ($Action) {
+    'start' {
+        if (-not (Test-Llama)) {
+            Write-Host 'llama-server is not running -> starting it first ...' -ForegroundColor Yellow
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'llama.ps1') -Action start
+            if (-not (Test-Llama)) { throw 'llama-server did not become ready; see the LLAMA-SERVER window.' }
+        }
+        if ((Get-GatewayProcs).Count -gt 0) {
+            Write-Host 'Hermes team gateway is already running.' -ForegroundColor Green
+        } else {
+            $argLine = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Action run"
+            Start-Process powershell.exe -ArgumentList $argLine -WindowStyle Normal | Out-Null
+            Start-Sleep -Seconds 8
+            Write-Host 'HERMES-TEAM window opened (Mattermost + kanban dispatcher for all 4 agents).' -ForegroundColor Green
+        }
+        Invoke-Hermes gateway list
+    }
+    'run' {
+        $Host.UI.RawUI.WindowTitle = 'HERMES-TEAM gateway (lead, coder, researcher, operator)'
+        Write-Host 'HERMES-TEAM gateway. Stop with scripts\stop-team.bat or Ctrl+C.' -ForegroundColor White
+        & $HermesExe gateway run
+        if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1073741510) {
+            Write-Host "Gateway exited with code $LASTEXITCODE (logs: $env:HERMES_HOME\logs)" -ForegroundColor Red
+            & cmd.exe /c timeout /t 120
+        }
+    }
+    'stop' {
+        Invoke-Hermes gateway stop | Select-Object -Last 3
+        $deadline = (Get-Date).AddSeconds(15)
+        while ((Get-GatewayProcs).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+        foreach ($proc in Get-GatewayProcs) {
+            Write-Host "Force-stopping gateway PID $($proc.ProcessId)" -ForegroundColor Yellow
+            & cmd.exe /c "taskkill /PID $($proc.ProcessId) /T /F >nul 2>&1"
+        }
+        Write-Host 'Hermes team gateway stopped. (llama-server keeps running: stop-llama.bat / kill-all-ai.bat)' -ForegroundColor Green
+    }
+    'status' {
+        Invoke-Hermes gateway status | Select-Object -First 3
+        Invoke-Hermes profile list
+        Write-Host '--- kanban (latest tasks) ---'
+        Invoke-Hermes kanban list | Select-Object -First 15
+        if (Test-Llama) { Write-Host 'llama-server: OK' -ForegroundColor Green } else { Write-Host 'llama-server: NOT running' -ForegroundColor Yellow }
+    }
+    'chat' {
+        if (-not (Test-Llama)) { Write-Host 'Start the model first: scripts\start-llama.bat' -ForegroundColor Yellow; exit 1 }
+        $p = $Agent; if ($p -eq 'lead') { $p = 'default' }
+        $Host.UI.RawUI.WindowTitle = "HERMES chat: $Agent"
+        & $HermesExe -p $p chat
+    }
+}

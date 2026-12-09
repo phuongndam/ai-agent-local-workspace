@@ -1,0 +1,39 @@
+# Tinh chỉnh llama.cpp: số đo thật trên máy 4060 Ti
+
+Đo ngày 2026-12-09, llama.cpp b13091 (CUDA 13.5), Qwen4-35B-A3B GSQ-RCO **IQ3_XXS**, n-gram BF16, mmproj trên GPU, context **400K**, `--parallel 1`.
+
+Máy: RTX 4060 Ti 16GB (chạy **PCIe Gen2 x8**, xem phần cuối), 2× Xeon E5-2680 v2 (không AVX2), 80GB DDR3-1066.
+
+## Kết quả
+
+| Cấu hình | Expert trên CPU | Sinh chữ (prompt ngắn) | Đọc prompt (24K token) | Sinh chữ sau 24K context |
+|---|---|---|---|---|
+| A: KV q8_0, `-ub 512` | 20/40 layer | 19,4 tok/s | 234 tok/s | 16,9 tok/s |
+| **D: KV q8_0, `-b 2048 -ub 2048`** (đang dùng) | 25/40 | 15,4 tok/s | **488 tok/s** | 15,4 tok/s |
+| H: K q8_0 + V q4_0, ub 2048 | ~22/40 | 17,2 tok/s | 535 tok/s | 11,8 tok/s |
+| F: KV q4_0, ub 2048 | ~17/40 | 19,5 tok/s | 616 tok/s | 12,5 tok/s |
+| D + MTP (`--spec-type draft-mtp`, n=3) | 25/40 | 4,7 tok/s | 323 tok/s | 4,3 tok/s |
+| KV f16, ub 512 (chỉ ước lượng) | 33/40 | n/a | n/a | n/a |
+
+- Lần nạp model mất 35-50 giây (`start-llama.bat` tự chờ tới khi sẵn sàng).
+- VRAM khi chạy khoảng 15,5-15,9 / 16,4 GB. RAM tiến trình khoảng 6-7 GB, chưa tính cache file của Windows.
+- Vision: ảnh 640×360 mất ~255 token, trả lời trong ~8 giây.
+
+## Vì sao chọn D
+- Agent liên tục đọc prompt dài (prompt hệ thống, kết quả tool, file, trang web), nên tốc độ đọc prompt quan trọng hơn vài token/giây khi sinh chữ.
+- Khi prompt lớn, phần expert nằm trên CPU được copy sang GPU qua PCIe theo từng batch. Batch 2048 copy ít lần hơn batch 512, nên đọc prompt nhanh gấp đôi.
+- KV **q8_0** có đường decode sparse-FA riêng trên CUDA, nên tốc độ sinh chữ ổn định khi context dài. q4_0 nhanh hơn khi context ngắn nhưng chậm hẳn khi dài, và kém chính xác hơn.
+- MTP speculative decoding chậm hơn 3 lần trên máy này (expert nằm trên CPU), nên tắt.
+
+## Ước lượng thời gian
+- Lượt đầu của một agent (prompt hệ thống + tool ~15-25K token): khoảng 30-60 giây.
+- Các lượt sau dùng lại cache, chỉ đọc phần mới, nên nhanh hơn nhiều. `--cache-ram 16384` giữ cache của từng agent khi chuyển qua lại.
+- Đọc đầy 400K token: khoảng 15-20 phút (và chậm dần khi context lớn lên). 400K là **giới hạn tối đa**, không phải mức nên dùng thường xuyên.
+
+## Nâng cấp dễ nhất: bật PCIe Gen3
+`nvidia-smi` báo `pcie.link.gen.max = 2`. Bo ASRock Rack EP2C602 với Xeon E5 v2 hỗ trợ Gen3:
+BIOS → **Advanced → North Bridge Configuration** → `PCIE3 Link Speed` và `PCIE4 & PCIE5 Link Speed` = **Gen3** (card đang ở khe nối CPU1, Root Port 3A). Nếu không có lựa chọn này, cập nhật BIOS (máy đang chạy P1.80, 2013).
+Gen3 gấp đôi băng thông (~4 → ~8 GB/s). Khi đó đọc prompt dự kiến nhanh hơn rõ rệt; nên đo lại bằng benchmark và cân nhắc `UBatch = 1024`.
+
+## Đổi cấu hình
+Sửa `config\llama\profile-rtx4060ti-16gb.ps1`, hoặc ghi đè riêng cho một máy trong `config\machine.local.ps1` (xem file `.example`), rồi chạy `scripts\restart-llama.bat`.

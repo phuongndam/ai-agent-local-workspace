@@ -1,0 +1,66 @@
+# Configures the 4-agent Hermes team on top of the local llama-server. Idempotent: safe to re-run.
+#   powershell -ExecutionPolicy Bypass -File install\05-setup-agents.ps1
+# Agents (Hermes profiles): default = lead (Truong nhom), coder, researcher, operator.
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+$rootFwd = $root -replace '\\', '/'
+$env:HERMES_HOME = Join-Path $root 'runtime\hermes'
+$hermes = Join-Path $env:HERMES_HOME 'bin\hermes.exe'
+if (-not (Test-Path $hermes)) { throw 'Hermes not installed. Run install\04-install-hermes.ps1 first.' }
+
+function Invoke-HermesCmd { & $hermes @args 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '\S' } | Select-Object -Last 1 }
+function Set-Cfg([string]$profileName, [string]$key, [string]$value) {
+    if ($profileName -eq 'default') { Invoke-HermesCmd config set $key $value } else { Invoke-HermesCmd -p $profileName config set $key $value }
+}
+
+# 1. Lead (default profile) -> local llama.cpp, 400K context, sequential work
+$base = [ordered]@{
+    'model.default'                          = 'qwen4-35b-a3b'
+    'model.provider'                         = 'custom'
+    'model.base_url'                         = 'http://127.0.0.1:8080/v1'
+    'model.api_key'                          = 'local-no-key'
+    'model.context_length'                   = '400000'
+    'delegation.max_concurrent_children'     = '1'
+    'kanban.max_in_progress'                 = '1'        # Windows default is "no cap": one GPU -> one worker
+    'kanban.max_in_progress_per_profile'     = '1'
+    'kanban.dispatch_interval_seconds'       = '15'
+    'auxiliary.vision.provider'              = 'main'
+    'auxiliary.vision.model'                 = 'qwen4-35b-a3b'
+    'auxiliary.vision.timeout'               = '600'
+    'auxiliary.compression.provider'         = 'main'
+    'auxiliary.compression.model'            = 'qwen4-35b-a3b'
+    'auxiliary.title_generation.provider'    = 'main'
+    'auxiliary.title_generation.model'       = 'qwen4-35b-a3b'
+}
+foreach ($k in $base.Keys) { Set-Cfg 'default' $k $base[$k] }
+Copy-Item (Join-Path $root 'config\hermes\souls\lead.md') (Join-Path $env:HERMES_HOME 'SOUL.md') -Force
+foreach ($plat in 'cli', 'mattermost') { Invoke-HermesCmd tools enable --platform $plat kanban | Out-Null }
+
+# 2. Other agents: clone the lead's config, then give each its own SOUL and tools
+$descriptions = [ordered]@{
+    default    = 'Truong nhom (AI Lead): nhan yeu cau cua chu may, chia viec cho coder/researcher/operator, tong hop ket qua.'
+    coder      = 'Lap trinh vien (AI Coder): viet/sua code, chay lenh terminal, git, test, OpenCode.'
+    researcher = 'Nghien cuu web (AI Researcher): tim kiem, doc va thao tac trang web bang Playwright va Chrome cua agent.'
+    operator   = 'Dieu khien may (AI Operator): thao tac phan mem Windows bang chuot/ban phim that qua Windows-MCP va computer use.'
+}
+foreach ($name in 'coder', 'researcher', 'operator') {
+    $home2 = Join-Path $env:HERMES_HOME "profiles\$name"
+    if (-not (Test-Path $home2)) { Invoke-HermesCmd profile create $name --clone | Out-Null; Write-Host "created profile $name" }
+    Copy-Item (Join-Path $root "config\hermes\souls\$name.md") (Join-Path $home2 'SOUL.md') -Force
+    # keep the shared local-model settings in sync
+    foreach ($k in $base.Keys) { if ($k -notlike 'kanban.*') { Set-Cfg $name $k $base[$k] | Out-Null } }
+}
+foreach ($name in $descriptions.Keys) { Invoke-HermesCmd profile describe $name --text $descriptions[$name] | Out-Null }
+
+# 3. MCP servers per agent (appended once; edit runtime\hermes\profiles\<name>\config.yaml later if needed)
+foreach ($name in 'researcher', 'operator') {
+    $cfg = Join-Path $env:HERMES_HOME "profiles\$name\config.yaml"
+    $text = Get-Content $cfg -Raw
+    if ($text -match '(?m)^mcp_servers:') { Write-Host "$name already has mcp_servers (left unchanged)"; continue }
+    $block = (Get-Content (Join-Path $root "config\hermes\mcp-$name.yaml") -Raw).Replace('{{ROOT}}', $rootFwd)
+    [IO.File]::AppendAllText($cfg, $block, (New-Object Text.UTF8Encoding $false))
+    Write-Host "added MCP servers to $name"
+}
+
+Invoke-HermesCmd profile list
+Write-Host 'OK: agents ready. Test: scripts\hermes-chat.bat coder   |  Mattermost: docs\mattermost-setup.md'

@@ -1,0 +1,41 @@
+# Downloads Qwen4-35B-A3B GSQ-RCO GGUF (one build) + n-gram table + vision projector
+# from Hugging Face into models\Qwen4-35B-A3B-GSQ-RCO, then hard-links the n-gram table
+# as the build's 2nd split file (no extra disk space; same NTFS volume).
+#
+#   powershell -ExecutionPolicy Bypass -File install\02-download-model.ps1
+#   powershell -ExecutionPolicy Bypass -File install\02-download-model.ps1 -Quant IQ2_S -Ngram Q8_0
+param(
+    [ValidateSet("IQ2_S","Q2_K_XL","IQ3_XXS","IQ3_S")][string]$Quant = "IQ3_XXS",
+    [ValidateSet("BF16","Q8_0")][string]$Ngram = "BF16",
+    [string]$Repo = "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+)
+$ErrorActionPreference = "Stop"
+$root = Split-Path $PSScriptRoot -Parent
+$modelDir = Join-Path $root "models\Qwen4-35B-A3B-GSQ-RCO"
+New-Item -ItemType Directory -Force $modelDir | Out-Null
+
+$uvx = (Get-Command uvx -ErrorAction SilentlyContinue).Source
+if (-not $uvx) { $uvx = Join-Path $env:APPDATA "Python\Python314\Scripts\uvx.exe" }
+if (-not (Test-Path $uvx)) { throw "uvx not found. Run: py -m pip install uv" }
+
+$env:HF_HUB_ENABLE_HF_TRANSFER = "0"
+$env:HF_XET_HIGH_PERFORMANCE = "1"
+Write-Host "Downloading $Repo ($Quant + ngram $Ngram + mmproj) to $modelDir ..."
+# exact file names (hf >= 1.0 treats extra --include values as file names)
+& $uvx --from "huggingface_hub" hf download $Repo `
+    "Qwen4-35B-A3B-GSQ-RCO-$Quant-00001-of-00002.gguf" `
+    "ngram/Qwen4-35B-A3B-ngram-$Ngram.gguf" `
+    "mmproj-Qwen4-35B-A3B-BF16.gguf" `
+    --local-dir $modelDir
+if ($LASTEXITCODE -ne 0) { throw "hf download failed (re-run this script to resume)" }
+
+$part1 = Join-Path $modelDir "Qwen4-35B-A3B-GSQ-RCO-$Quant-00001-of-00002.gguf"
+$part2 = Join-Path $modelDir "Qwen4-35B-A3B-GSQ-RCO-$Quant-00002-of-00002.gguf"
+$ngramFile = Join-Path $modelDir "ngram\Qwen4-35B-A3B-ngram-$Ngram.gguf"
+if (-not (Test-Path $part1)) { throw "Missing $part1" }
+if (-not (Test-Path $ngramFile)) { throw "Missing $ngramFile" }
+if (Test-Path $part2) { Remove-Item $part2 -Force }
+New-Item -ItemType HardLink -Path $part2 -Target $ngramFile | Out-Null
+Write-Host "Linked n-gram table as $part2"
+Get-ChildItem $modelDir -Recurse -Filter *.gguf | Select-Object FullName, @{n='GB';e={[math]::Round($_.Length/1GB,2)}} | Format-Table -AutoSize
+Write-Host "OK: model ready"

@@ -1,0 +1,17 @@
+
+mcp_servers:
+  playwright:
+    command: playwright-mcp.cmd
+    args:
+      - --caps=vision
+      - --user-data-dir
+      - "{{ROOT}}/runtime/playwright-profile"
+    enabled: true
+  chrome-devtools:
+    command: chrome-devtools-mcp.cmd
+    args:
+      - --browserUrl
+      - http://127.0.0.1:9222
+      - --no-usage-statistics
+      - --no-performance-crux
+    enabled: true

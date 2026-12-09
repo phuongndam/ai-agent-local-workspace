@@ -1,0 +1,22 @@
+# Large binaries and model weights (re-created by install\*.ps1)
+runtime/
+models/
+logs/
+*.gguf
+*.zip
+
+# Secrets: tokens, API keys, per-machine overrides
+.env
+*.env
+!*.env.example
+config/**/*.local.*
+!config/**/*.example
+secrets/
+
+# Python / Node leftovers
+__pycache__/
+.venv/
+node_modules/
+
+# Agent working folders (each project can be its own repo)
+projects/

@@ -1,0 +1,38 @@
+# Dot-sourced by scripts\llama.ps1. Builds the effective llama-server settings for this machine.
+function Get-LlamaProfile {
+    param([Parameter(Mandatory)][string]$Root)
+
+    $LlamaProfileName = $null
+    $LlamaOverrides = $null
+    $local = Join-Path $Root 'config\machine.local.ps1'
+    if (Test-Path $local) { . $local }
+
+    $name = $LlamaProfileName
+    if (-not $name) {
+        $vram = 0
+        try {
+            $line = & nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>$null | Select-Object -First 1
+            $vram = [int]("$line".Trim())
+        } catch { }
+        if ($vram -ge 23000) { $name = 'rtx3090-24gb' } else { $name = 'rtx4060ti-16gb' }
+    }
+    $file = Join-Path $Root "config\llama\profile-$name.ps1"
+    if (-not (Test-Path $file)) { throw "Profile not found: $file" }
+    $P = & $file
+    $P['Name'] = $name
+    if ($LlamaOverrides) { foreach ($k in $LlamaOverrides.Keys) { $P[$k] = $LlamaOverrides[$k] } }
+
+    $modelDir = Join-Path $Root 'models\Qwen4-35B-A3B-GSQ-RCO'
+    if (-not $P['ModelFile']) { $P['ModelFile'] = Join-Path $modelDir ("Qwen4-35B-A3B-GSQ-RCO-{0}-00001-of-00002.gguf" -f $P.Quant) }
+    if ($P.Vision -and -not $P['Mmproj']) { $P['Mmproj'] = Join-Path $modelDir 'mmproj-Qwen4-35B-A3B-BF16.gguf' }
+    if ($P.Host -eq '0.0.0.0') { $P['ClientHost'] = '127.0.0.1' } else { $P['ClientHost'] = $P.Host }
+    $P['BaseUrl'] = "http://$($P.ClientHost):$($P.Port)"
+
+    $buildFile = Join-Path $Root 'runtime\llama.cpp\current.txt'
+    if (Test-Path $buildFile) {
+        $build = (Get-Content $buildFile -TotalCount 1).Trim()
+        $P['Exe'] = Join-Path $Root "runtime\llama.cpp\$build\llama-server.exe"
+        $P['Build'] = $build
+    }
+    return $P
+}

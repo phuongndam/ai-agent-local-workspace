@@ -1,0 +1,84 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "llamacpp/qwen4-35b-a3b",
+  "small_model": "llamacpp/qwen4-35b-a3b",
+  "providers": {
+    "llamacpp": {
+      "name": "llama.cpp local (Qwen4 35B-A3B)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "local-no-key",
+        "timeout": false,
+        "chunkTimeout": 900000
+      },
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "maxTokensField": "max_tokens"
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B-A3B (local, 400K, vision)",
+          "limit": {
+            "context": 400000,
+            "output": 32768
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "temperature": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "off",
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "windows-mcp": {
+        "type": "local",
+        "command": [
+          "windows-mcp",
+          "serve"
+        ],
+        "environment": {
+          "ANONYMIZED_TELEMETRY": "false"
+        },
+        "protocol": "2026-07-28"
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "playwright-mcp",
+          "--caps=vision",
+          "--user-data-dir",
+          "F:/AI-local-workspace/runtime/playwright-profile"
+        ]
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "chrome-devtools-mcp",
+          "--browserUrl",
+          "http://127.0.0.1:9222",
+          "--no-usage-statistics",
+          "--no-performance-crux"
+        ]
+      }
+    }
+  }
+}

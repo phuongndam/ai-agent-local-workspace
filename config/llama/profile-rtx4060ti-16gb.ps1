@@ -1,0 +1,29 @@
+# llama-server settings for: RTX 4060 Ti 16GB + 80GB RAM + 2x Xeon E5-2680 v2 (no AVX2)
+# Returned as a hashtable; scripts\llama.ps1 turns it into command-line flags.
+# Per-machine overrides: config\machine.local.ps1 (see config\machine.local.ps1.example)
+@{
+    Quant          = 'IQ3_XXS'        # IQ2_S | Q2_K_XL | IQ3_XXS | IQ3_S  (see install\02-download-model.ps1)
+    Vision         = $true            # load mmproj -> image + text input
+    Alias          = 'qwen4-35b-a3b'  # model name clients use
+    Host           = '127.0.0.1'      # use 0.0.0.0 + ApiKeyFile to serve other machines on the LAN
+    Port           = 8080
+    CtxSize        = 400000           # 400K tokens (model native max: 1,048,576)
+    Parallel       = 1                # one request at a time: agents queue (sequential)
+    Batch          = 2048             # -b  } 2048/2048 doubles prompt speed here (PCIe-bound expert copies),
+    UBatch         = 2048             # -ub }  costs ~4 tok/s generation. See docs\llama-tuning.md
+    FlashAttn      = 'on'
+    CacheTypeK     = 'q8_0'           # q8_0 KV halves VRAM vs f16; has a CUDA sparse-FA decode path
+    CacheTypeV     = 'q8_0'
+    Ngl            = $null            # $null = let --fit decide (default: fit on)
+    NCpuMoe        = $null            # $null = let --fit decide how many expert layers go to CPU RAM
+    FitTargetMiB   = 1024             # VRAM margin --fit leaves free (Windows desktop needs some)
+    Threads        = 20               # physical cores (2 sockets x 10)
+    ThreadsBatch   = 20
+    Numa           = $null            # e.g. 'distribute' (dual-socket); measured: see docs\llama-tuning.md
+    CacheRamMiB    = 16384            # host-RAM prompt cache: fast switching between agents
+    ReasoningEffort= 'high'           # off | low | high | xhigh (model card numbers use xhigh)
+    SpecType       = $null            # 'draft-mtp' = MTP speculative decoding (only if faster here)
+    SpecDraftNMax  = 3
+    ApiKeyFile     = $null            # e.g. config\llama\api-keys.local.txt (gitignored)
+    ExtraArgs      = @()
+}

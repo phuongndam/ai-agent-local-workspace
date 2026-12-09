@@ -1,0 +1,12 @@
+# Copy to config\machine.local.ps1 (gitignored) to pin this machine's settings.
+# Without it, scripts pick a profile from the GPU's VRAM (>= 23 GB -> rtx3090-24gb, else rtx4060ti-16gb).
+
+$LlamaProfileName = 'rtx4060ti-16gb'      # file: config\llama\profile-<name>.ps1
+
+# Any profile key can be overridden here, e.g.:
+$LlamaOverrides = @{
+    # NCpuMoe     = 8
+    # CacheRamMiB = 24576
+    # Host        = '0.0.0.0'
+    # ApiKeyFile  = 'F:\AI-local-workspace\config\llama\api-keys.local.txt'
+}

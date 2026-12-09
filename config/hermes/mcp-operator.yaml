@@ -1,0 +1,12 @@
+
+mcp_servers:
+  windows-mcp:
+    command: "{{ROOT}}/runtime/uv/tools/windows-mcp/Scripts/windows-mcp.exe"
+    args:
+      - serve
+    env:
+      ANONYMIZED_TELEMETRY: "false"
+    enabled: true
+    protocol: "2026-07-28"
+    connect_timeout: 120
+    timeout: 300
