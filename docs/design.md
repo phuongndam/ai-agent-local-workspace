@@ -105,7 +105,7 @@ Cài bản Windows chính thức; `%USERPROFILE%\.config\opencode\opencode.json`
 - Hermes đặt ở `runtime\hermes` (`HERMES_HOME`), công cụ uv ở `runtime\uv`, thay vì trong AppData. Lý do: ứng dụng Claude desktop chạy trong container MSIX, nên thư mục mới tạo trong AppData bị ẩn khỏi các chương trình khác (chi tiết trong `docs/agents.md`).
 - llama-server chạy `-b 2048 -ub 2048` để đọc prompt nhanh gấp đôi. MTP speculative decoding để tắt vì chậm hơn trên máy này (số đo trong `docs/llama-tuning.md`).
 - Trưởng nhóm giao việc bằng **kanban** của Hermes (`kanban.max_in_progress = 1`), thay vì `delegate_task`.
-- Phát hiện card đang chạy PCIe Gen2 x8. Bật Gen3 trong BIOS sẽ tăng tốc rõ rệt (`docs/llama-tuning.md`).
+- Phát hiện card chạy PCIe Gen2 x8; chủ máy đã bật Gen3 trong BIOS (đọc prompt +11-19%, số đo trong `docs/llama-tuning.md`).
 
 ## 6. Phần để người dựng tự quyết
 - Con số offload, kiểu KV cache và dung lượng `--cache-ram` cuối cùng, sau khi đo VRAM và tốc độ thật.

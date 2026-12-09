@@ -1,4 +1,4 @@
-# llama-server settings for: RTX 4060 Ti 16GB + 80GB RAM + 2x Xeon E5-2680 v2 (no AVX2)
+# llama-server settings for: RTX 4060 Ti 16GB (PCIe Gen3 x8) + 80GB RAM + 2x Xeon E5-2680 v2 (no AVX2)
 # Returned as a hashtable; scripts\llama.ps1 turns it into command-line flags.
 # Per-machine overrides: config\machine.local.ps1 (see config\machine.local.ps1.example)
 @{
@@ -10,7 +10,7 @@
     CtxSize        = 400000           # 400K tokens (model native max: 1,048,576)
     Parallel       = 1                # one request at a time: agents queue (sequential)
     Batch          = 2048             # -b  } 2048/2048 doubles prompt speed here (PCIe-bound expert copies),
-    UBatch         = 2048             # -ub }  costs ~4 tok/s generation. See docs\llama-tuning.md
+    UBatch         = 2048             # -ub }  costs ~3 tok/s generation (PCIe Gen3); 1024 = balanced. See docs\llama-tuning.md
     FlashAttn      = 'on'
     CacheTypeK     = 'q8_0'           # q8_0 KV halves VRAM vs f16; has a CUDA sparse-FA decode path
     CacheTypeV     = 'q8_0'

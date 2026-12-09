@@ -7,6 +7,7 @@ Một team AI agent chạy hoàn toàn trên máy Windows: model **Qwen4-35B-A3B
 |---|---|
 | `start-llama.bat` | Mở cửa sổ **LLAMA-SERVER** và chờ model sẵn sàng (~40 giây). Web chat có gửi ảnh: http://127.0.0.1:8080 |
 | `status-llama.bat` | Xem trạng thái, context, VRAM, RAM |
+| `bench-llama.bat` | Đo tốc độ sinh chữ và đọc prompt của model đang chạy |
 | `stop-llama.bat` | Tắt model nhẹ nhàng (Ctrl+C, quá 20 giây thì buộc tắt) và trả lại VRAM |
 | `kill-llama.bat` | Buộc tắt ngay mọi tiến trình llama.cpp |
 | `kill-all-ai.bat` | Buộc tắt llama.cpp, Hermes, OpenCode, MCP và trình duyệt của agent (không đụng Chrome của bạn) |
