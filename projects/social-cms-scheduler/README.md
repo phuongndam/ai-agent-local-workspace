@@ -59,11 +59,17 @@ Từ 2026-12-10, theo lựa chọn của chủ máy, token Hermes ở **chế đ
   ssh cav-vps 'docker exec socialcms-staging-db-1 sh -c "psql -U \$POSTGRES_USER -d \$POSTGRES_DB -c \"update agent_tokens set publish_mode='"'"'approval'"'"' where id='"'"'c51bb493-59ad-4431-8519-94fba0765c32'"'"'\""'
   ```
 
-### Code mới trong repo CMS (chưa deploy)
-Nhánh `feat/agent-direct-publish-policy` (commit `52dee473`, worktree `E:\Dev\CMS\hermes-wt\agent-direct-publish`, tách từ `origin/main`). Commit này chỉ ở máy local, **chưa push, chưa deploy**. Nội dung:
+### Code mới trong repo CMS (đã deploy 2026-12-10)
+PR [v5si-team/social-cms-scheduler#112](https://github.com/v5si-team/social-cms-scheduler/pull/112) đã merge vào `main` (`cd6d89b2`). Phiên "MCP cho Social CMS Scheduled app" đã gộp nó vào nhánh R2 (#111) và deploy: backend `6a1dd9ff`, frontend `b364d976`. Stack trên cav-vps có `AGENT_DIRECT_PUBLISH_WORKSPACES: "main"` trong `compose.yaml`. Bản `pg_dump` trước khi deploy: `/srv/socialcms-staging/backups/before-6a1dd9ff-*`. Nội dung:
 - `AGENT_DIRECT_PUBLISH_WORKSPACES=main`: mọi token agent của workspace được liệt kê đăng thẳng. Chủ token vẫn phải có quyền đăng, và bài chỉ lên kênh thuộc property mà token được phép.
 - `node scripts/agent-token-mode.js --list | --name "<token>" --mode direct|approval`: đổi chế độ token ngay trên server, cùng quy tắc kiểm tra với app.
-- Test: 52 bộ, 541 test đều qua.
+- Test: 52 bộ, 541 test đều qua; bản gộp với nhánh R2 qua 103 bộ, 2.174 test.
+
+### Đi kèm từ nhánh R2 (#111), liên quan tới agent
+- Media lưu trên Cloudflare R2. Ảnh/video được chuyển định dạng cho từng nền tảng; lệnh đăng chờ media chuyển xong mới đi.
+- `media.import` nhận thêm HEIC/HEIF/AVIF và M4V/WebM/MKV/AVI/3GP/MPEG/WMV.
+- Token "Hermes local (EP2C602)" **không có** quyền "Import media from links" (`media:create`). Muốn agent tự nhập media từ link thì phải thêm quyền này cho token (hoặc tạo token mới). Hiện media được đưa vào Library qua giao diện web (ai-operator).
+- Workspace chạy chế độ `WORKSPACE_STRICT`. Lệnh `agent-token-mode.js` đã được sửa để chạy đúng chế độ này (`6a1dd9ff`).
 
 ## Quy trình team lên lịch bài lên trang Facebook
 | Bước | Ai | Việc |
