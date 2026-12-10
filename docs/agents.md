@@ -38,6 +38,10 @@ Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự
 - **Vì sao Hermes nằm trong `runtime\hermes` mà không phải `%LOCALAPPDATA%\hermes`:** ứng dụng Claude desktop chạy trong container MSIX. Thư mục **mới** mà nó tạo trong AppData bị chuyển hướng vào kho riêng của nó, nên các chương trình khác không thấy. Đặt ở F: thì ai chạy cũng thấy cùng một chỗ. Biến môi trường người dùng `HERMES_HOME`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` trỏ vào `F:\AI-local-workspace\runtime\...`.
 - Windows-MCP 0.9.x chỉ nói giao thức MCP `2026-07-28`, nên config phải có `protocol: "2026-07-28"` (Hermes và OpenCode đều đã đặt).
 - **Computer use** (cua-driver) của Hermes đã cài: `runtime\hermes\tools\cua-driver-0.52.0-win32-x64`. Lệnh `hermes -p operator computer-use doctor` (2026-12-10) báo đủ: UIAutomation đọc được cây giao diện, Windows Graphics Capture chụp được màn hình. Trên Mattermost, ai-operator có cả `computer_use` lẫn Windows-MCP 0.9.1 (`hermes -p operator tools list --platform mattermost`). Bản mới hơn: `hermes computer-use install --upgrade` trong terminal của bạn (cần bấm UAC).
+- **Đăng nhập cho agent** (từ 2026-12-10):
+  - Tài khoản thật (Facebook, Google, email, admin chính): chủ máy chạy `scripts\start-chrome-agent.bat` và đăng nhập một lần trong cửa sổ Chrome đó. Agent dùng lại phiên, không cần biết mật khẩu.
+  - Tài khoản test: chủ máy điền `config\hermes\test-logins.local.env` (mẫu ở `test-logins.env.example`, file không lên git). ai-operator chạy `scripts\agent-login.ps1 -Site <tên>`: script tự điền vào Chrome của agent qua cổng 9222, mật khẩu không hiện cho model và không vào log. Kiểm tra danh sách: `scripts\agent-login.ps1 -List`.
+  - ai-operator tự test mọi thao tác trên `localhost` / `127.0.0.1`. Trên trang thật thì hỏi trước khi xoá, gửi, đăng, lên lịch, mua hay đổi cài đặt.
 - Windows-MCP có hộp thoại xin quyền điều khiển máy (tự đồng ý sau 10 giây nếu không trả lời). Muốn tắt điều khiển: đặt `WINDOWS_MCP_CONTROL=false`.
 - Tool có sẵn của từng agent: `runtime\hermes\bin\hermes.exe -p <profile> tools list`. MCP: `... -p <profile> mcp list`.
 

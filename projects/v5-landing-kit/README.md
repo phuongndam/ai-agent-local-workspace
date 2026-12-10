@@ -30,7 +30,9 @@ Không qua MCP thì agent vẫn dùng được **CLI Node** qua tool terminal, v
 | `node scripts\new-project.mjs --name ... --domain ... --yes` | Tạo site mới từ bộ khung (chạy `npm ci`, `git init`) | Ghi |
 | `node scripts\site.mjs password` | Đổi mật khẩu admin (hỏi tương tác) | **Không cho agent chạy** |
 
-Trang quản trị `/_admin/` có API HTTP (`/_admin/api.php`, `/_admin/manage.php?a=...`), nhưng cần đăng nhập session + header `X-CSRF-Token`. Agent **không** đăng nhập thay chủ máy. Thao tác trong `_admin` là việc của chủ máy, hoặc của agent Nghiên cứu web khi chủ máy đã đăng nhập sẵn trong Chrome của agent (`scripts\start-chrome-agent.bat`).
+Trang quản trị `/_admin/` có API HTTP (`/_admin/api.php`, `/_admin/manage.php?a=...`), nhưng cần đăng nhập session + header `X-CSRF-Token`. Agent không tự gõ mật khẩu. Vào `_admin` theo một trong hai cách:
+- **ai-operator** tự đăng nhập bằng tài khoản test qua `scripts\agent-login.ps1 -Site v5` (hoặc `cav`), khi chủ máy đã điền `V5_*` / `CAV_*` trong `config\hermes\test-logins.local.env`. Site chạy local nên operator được tự test mọi thao tác, nhưng phải sao lưu (`node scripts\site.mjs backup`) trước khi sửa hay xoá dữ liệu có sẵn.
+- Chủ máy đăng nhập sẵn trong Chrome của agent (`scripts\start-chrome-agent.bat`), rồi agent dùng lại phiên đó.
 
 ## Quy tắc (theo `CLAUDE.md` của dự án)
 - Trao đổi bằng tiếng Việt, ngắn gọn.
