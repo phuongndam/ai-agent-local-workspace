@@ -87,6 +87,12 @@ Theo yêu cầu chủ máy (2026-12-10): **chủ máy chỉ đưa chủ đề tr
 - **Model ảnh hiện tại đã bị Google tắt:** `gemini-2.5-flash-image-preview` ngừng chạy từ 2026-01-15.
   - Lưu khoá Gemini xong thì phải chọn model ảnh còn sống trong Settings › AI models.
   - Trình tạo ảnh và AI designer có sẵn trong app cũng đang dùng model này, nên cũng hỏng theo.
+- **Khoá và model (2026-12-10 14:15):** chủ máy đã lưu khoá Gemini. Phiên CMS đổi model ảnh sang `gemini-3.1-flash-image` (Nano Banana 2, bản chính thức), sao lưu dòng cũ tại `/root/socialcms-db-backups/image_generator_settings_main_20261210-071711.json`. Model viết caption vẫn là mặc định `gemini-3-flash-preview`, còn chạy.
+- **Chạy thử thật lần đầu (bản nháp, không lên lịch):**
+  - `posts.write` chủ đề "buổi sáng cuối tuần với ly cà phê" ra bài **P6** sau **16 giây**: caption tiếng Việt riêng cho fb và ig, kèm ảnh **M15** (JPEG 928×1152, nhãn "ai generated").
+  - `publish.check` báo sẵn sàng cho A1, A2. Fact check không gắn cờ gì.
+  - Lỗi: ảnh có cuốn sách mang tựa tiểu thuyết thật, dù prompt cấm chữ. Sửa prompt (loại bìa sách, biển hiệu, thực đơn, nhãn, bao bì, màn hình) ở PR [#114](https://github.com/v5si-team/social-cms-scheduler/pull/114).
+  - P6 vẫn là bản nháp thử.
 - **Cần trước khi chạy được:**
   1. ~~Deploy PR #113~~: xong (`80e0ac92`).
   2. Chủ máy **lưu khoá Gemini API** tại Settings › AI models: https://socialcms.v5si.com/w/main/image-generator-settings. Ngày 2026-12-10, workspace `main` chưa có khoá AI nào, trong DB lẫn biến môi trường, nên mọi tính năng AI của CMS chưa chạy được.
