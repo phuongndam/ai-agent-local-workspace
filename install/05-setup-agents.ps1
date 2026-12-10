@@ -90,5 +90,17 @@ foreach ($name in 'researcher', 'operator') {
     Write-Host "added MCP servers to $name"
 }
 
+# 4. owner-ping plugin: @mentions the owner on Mattermost replies that need a decision / approval / report.
+#    Each profile discovers plugins in its own home, so it is copied into every profile.
+$ownerName = $ownerMention.TrimStart('@')
+foreach ($name in 'default', 'coder', 'researcher', 'operator', 'content', 'sales') {
+    $home3 = if ($name -eq 'default') { $env:HERMES_HOME } else { Join-Path $env:HERMES_HOME "profiles\$name" }
+    $dst = Join-Path $home3 'plugins\owner-ping'
+    New-Item -ItemType Directory -Force $dst | Out-Null
+    Copy-Item (Join-Path $root 'config\hermes\plugins\owner-ping\*') $dst -Force
+    if ($ownerMention.StartsWith('@')) { [IO.File]::WriteAllText((Join-Path $dst 'owner.txt'), $ownerName, (New-Object Text.UTF8Encoding $false)) }
+    if ($name -eq 'default') { Invoke-HermesCmd plugins enable owner-ping | Out-Null } else { Invoke-HermesCmd -p $name plugins enable owner-ping | Out-Null }
+}
+
 Invoke-HermesCmd profile list
 Write-Host 'OK: agents ready. Test: scripts\hermes-chat.bat coder   |  Mattermost: docs\mattermost-setup.md'

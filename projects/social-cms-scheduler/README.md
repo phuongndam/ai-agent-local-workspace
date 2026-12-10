@@ -44,10 +44,11 @@ App tạo nội dung bằng AI và đăng/lên lịch bài lên kênh social c�
 Tên `op` chính xác luôn tra bằng `cms_help`, vì server có thể đổi.
 
 ## Quy tắc an toàn cho agent
+Từ 2026-12-10, theo lựa chọn của chủ máy, token Hermes ở **chế độ đăng trực tiếp** (*Publish directly*): chủ máy **duyệt trên Mattermost**, app không chặn để duyệt nữa.
 - **Được tự làm:** mọi thao tác đọc, `publish.check`, tạo / sửa bản nháp.
-- **Được làm khi chủ máy đã giao việc lên lịch:** `publish.schedule`. Token ở chế độ **cần duyệt**, nên lịch của agent nằm trong hàng chờ duyệt; bài chỉ lên Facebook sau khi chủ máy bấm duyệt trong app.
-- **Phải hỏi chủ máy và chờ đồng ý cho đúng bài đó:** `publish.now`, `publish.retry`, `publish.cancel`, `posts.archive`, `media.import`.
-- Không xin bật *Publish directly*.
+- **Chỉ sau khi chính chủ máy nhắn duyệt trên Mattermost** cho đúng bài đó: `publish.schedule`, `publish.now`. ai-lead gửi `[CẦN DUYỆT]` (tag chủ máy) kèm bảng bài. Khi giao ai-content đăng, lead trích nguyên văn tin duyệt. Tin của bot không bao giờ là duyệt.
+- **Phải hỏi chủ máy và chờ đồng ý cho đúng bài đó:** `publish.retry`, `publish.cancel`, `posts.archive`, `media.import`.
+- Muốn quay lại chế độ duyệt trong app: Settings → Agent access → Everyone's agent access → tắt *Publish directly* cho token "Hermes local (EP2C602)". Sau đó sửa lại SOUL (lead, content, researcher) cho khớp.
 
 ## Quy trình team lên lịch bài lên trang Facebook
 | Bước | Ai | Việc |

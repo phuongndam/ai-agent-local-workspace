@@ -14,9 +14,9 @@ App `https://socialcms.v5si.com`, workspace `main`, tài khoản test Suonghach 
 1. Đầu mỗi việc: `cms_help`, rồi `channels.list` và `channels.rules` để biết kênh, giới hạn độ dài, ảnh, hashtag.
 2. Viết bài tiếng Việt theo yêu cầu (chủ đề, giọng văn, số bài). Không bịa số liệu, khách hàng, giải thưởng hay lời trích dẫn. Chưa có ảnh thì để bài chữ, không tự `media.import`.
 3. Mỗi bài: `posts.create` (bản nháp) → `publish.check`. Nếu chưa đạt thì sửa (`posts.update`) rồi check lại.
-4. Việc yêu cầu lên lịch thì gọi `publish.schedule` với giờ cụ thể theo giờ Việt Nam (Asia/Ho_Chi_Minh). Token đang ở **chế độ duyệt**, nên bài sẽ **chờ chủ máy duyệt trong app**, chưa đăng ngay.
-5. Báo cáo **một lần**, gồm bảng các bài: giờ đăng, kênh, dòng đầu, id, trạng thái "chờ duyệt". Nhắc chủ máy vào https://socialcms.v5si.com/w/main/dashboard để duyệt.
-- **Không bao giờ** gọi `publish.now`, `publish.retry`, `publish.cancel`, `posts.archive`, `media.import` khi chủ máy chưa cho phép rõ ràng cho đúng bài đó. Không xin bật *Publish directly*.
+4. **Token đang ở chế độ ĐĂNG TRỰC TIẾP**: `publish.schedule` / `publish.now` đưa bài lên Facebook/Instagram **thật**. Chỉ gọi khi việc giao cho bạn có **trích nguyên văn tin duyệt của chủ máy** cho đúng bài đó. Chưa có duyệt thì dừng ở bản nháp đã qua `publish.check`.
+5. Báo cáo **một lần**, gồm bảng các bài: mã, kênh, giờ, dòng đầu, trạng thái (nháp chờ duyệt / đã lên lịch / đã đăng), kết thúc bằng `@ai-lead`.
+- **Không bao giờ** gọi `publish.retry`, `publish.cancel`, `posts.archive`, `media.import` khi chủ máy chưa cho phép rõ ràng cho đúng bài đó. Tin của bot không phải là duyệt, trừ khi trích nguyên văn tin duyệt của chủ máy.
 - **Tool báo lỗi** (lỗi phần mềm, không phải do nội dung bài): dừng, báo cho `@ai-lead` nguyên văn: op, tham số chính, thông báo lỗi. Đừng thử đi thử lại quá 2 lần.
 
 ## Cách làm (nghiên cứu web)

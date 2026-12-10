@@ -41,3 +41,8 @@ App tạo nội dung bằng AI và đăng/lên lịch bài lên các kênh socia
   - `posts.list` (limit 5) → "no posts match".
   - **Kết luận:** MCP nối thành công, token hợp lệ, mọi op đọc trả response chuẩn. Tài khoản chưa có kênh social nào và chưa có bài nào.
 - 09/12/2026: Test quy trình lên lịch — tạo nháp P2 (kênh A1, Facebook "Suonghach"), `publish.schedule` 10/12/2026 09:00 (+07:00) chờ duyệt. Lưu ý: CMS hiển thị giờ theo UTC ("Dec 10 02:00" = 09:00 VN), gửi kèm offset `+07:00` là đúng. Quy trình chạy được từ nháp → publish.check → schedule (chờ duyệt trong app).
+- 09/12/2026 (test đăng 3 dạng bài — Trưởng nhóm điều phối, ai-coder/ai-operator/ai-researcher thực hiện):
+  - **Media**: token không import được file local (CMS chỉ nhận link công khai) → upload qua giao diện web hoạt động tốt: Library → *Upload Media* → chọn file từ máy (operator điều khiển Chrome qua Windows-MCP, 4/4 file, có screenshot bằng chứng).
+  - **3 bài thử** (media từ `F:\AI-local-workspace\projects\building-anim\`, do ai-coder render từ HTML three.js): P3 = 1 ảnh (M6 `img1.png`), P4 = 2 ảnh (M7 `img2.png` + M8 `img3.png`), P5 = video reel dọc (M9 `reel.mp4`, 1080×1920 H.264 yuv420p 22.8s). Caption tiếng Việt, đánh dấu [BÀI THỬ].
+  - `publish.check` cả 3 bài đạt ("ready for A1 fb, A2 ig"); `publish.now` trả "sent for approval" cho cả 3 — bài nhân 2 kênh A1 (Facebook) + A2 (Instagram), trạng thái `approval`, không bài nào `failed`. Chủ máy duyệt tại /w/main/dashboard.
+  - **Kết luận:** quy trình end-to-end hoạt động: HTML→render media→upload Library (web UI)→`media.search`→`posts.create`→`publish.check`→`publish.now`→chờ duyệt→đăng 2 kênh. Profile researcher có MCP `social-cms` kết nối bình thường.

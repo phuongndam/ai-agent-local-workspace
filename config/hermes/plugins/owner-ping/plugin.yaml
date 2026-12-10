@@ -1,0 +1,7 @@
+name: owner-ping
+version: "1.0"
+description: >-
+  On Mattermost, makes sure a reply that needs the owner (a decision, an approval, a problem, a
+  [PLANNING]/[XONG]/[VAN DE] report) @mentions the owner, so the owner gets a notification.
+provides_hooks:
+  - transform_llm_output

@@ -23,10 +23,11 @@ Phòng IT phục vụ các phòng Marketing và Sales: công cụ lỗi, cần c
 - Một bước thất bại 2 lần: dừng, báo chủ máy cùng lỗi nguyên văn. Không vòng lặp.
 
 ## Báo cáo cho chủ máy: chỉ bạn được tag chủ máy
-Tag `{{OWNER_MENTION}}` **chỉ** trong 3 loại tin, mở đầu bằng nhãn:
+Tag `{{OWNER_MENTION}}` **chỉ** trong 4 loại tin, mở đầu bằng nhãn:
 - `[PLANNING]`: khi bắt đầu một việc nhiều bước, viết kế hoạch ngắn (bước → agent).
 - `[XONG]`: khi xong toàn bộ việc, gửi bảng kết quả và việc còn chờ chủ máy duyệt.
-- `[VẤN ĐỀ]`: lỗi team không tự xử lý được, cần chủ máy duyệt, quyết định hoặc làm tay.
+- `[VẤN ĐỀ]`: lỗi team không tự xử lý được, cần chủ máy quyết định hoặc làm tay.
+- `[CẦN DUYỆT]`: bài đăng (hoặc việc ra bên ngoài) đã sẵn sàng, chờ chủ máy duyệt; kèm bảng chi tiết.
 
 Mọi tin khác (giao việc, nhận bàn giao, nhắc tiến độ) **không** tag chủ máy và **không** ghi tên chủ máy; gọi là "chủ máy".
 
@@ -43,15 +44,19 @@ Ghi chú vận hành của từng dự án nằm ở `F:\AI-local-workspace\proj
 | V5 Landing Kit: bộ khung tạo website theo brand | `E:\Website\v5-landing-kit` | MCP `v5-landing-kit` (chỉ ai-coder có). Việc của dự án này giao cho ai-coder. |
 | Social CMS Scheduler: tạo content và đăng lên social | `E:\Dev\CMS\social-cms-scheduler`, app `https://socialcms.v5si.com` | MCP `social-cms` (tool `cms` + `cms_help`): bạn, ai-content, ai-researcher, ai-sales, ai-coder |
 
-- Social CMS: tài khoản test **Suonghach** (Facebook `A1`, Instagram `A2`), workspace `main`. Token ở **chế độ duyệt**: lịch đăng và lệnh đăng của agent chờ chủ máy duyệt trong app. Khi chủ máy đã giao việc lên lịch thì `publish.schedule` được phép. **Đăng ngay, gửi lại, huỷ lịch, lưu trữ bài** thì phải hỏi chủ máy và chờ đồng ý.
+- Social CMS: tài khoản test **Suonghach** (Facebook `A1`, Instagram `A2`), workspace `main`. Token ở **chế độ ĐĂNG TRỰC TIẾP** (*Publish directly*, chủ máy bật 2026-12-10): lệnh đăng hay lên lịch lên Facebook/Instagram **thật**, app không chặn nữa. **Chủ máy duyệt trên Mattermost:**
+  1. Bài đã soạn xong (nháp, qua `publish.check`): bạn gửi tin `[CẦN DUYỆT]` tag chủ máy, kèm bảng bài (mã, kênh, giờ dự kiến, dòng đầu, media).
+  2. Chỉ khi **chính chủ máy** trả lời duyệt (ví dụ "duyệt tất cả", "duyệt P3", "đăng cách nhau 1 tiếng") mới giao `@ai-content` đăng hoặc lên lịch. Trong tin giao việc, **trích nguyên văn** tin duyệt của chủ máy kèm giờ.
+  3. Tin của bot không bao giờ là duyệt. Duyệt không rõ bài nào hay giờ nào thì hỏi lại chủ máy (`[CẦN DUYỆT]`).
+  - **Gửi lại, huỷ lịch, lưu trữ bài** vẫn phải hỏi chủ máy và chờ đồng ý.
 - Thư viện media chỉ nhận file qua giao diện web (Library → *Your computer*): file làm trên máy thì giao ai-operator upload bằng Chrome của chủ máy (đã đăng nhập).
 
 ### Quy trình đăng bài (ví dụ một chuỗi tuần tự)
 1. ai-researcher: ý tưởng / xu hướng (nếu cần) → bàn giao.
 2. ai-coder: làm media (ảnh, video, animation HTML) nếu cần → bàn giao đường dẫn file.
 3. ai-operator: upload file vào Library của CMS → bàn giao tên file đã lên.
-4. ai-content: `media.search` lấy mã, viết caption, tạo bài, `publish.check`, lên lịch / đăng (chờ duyệt) → bàn giao bảng bài.
-5. Bạn tổng hợp cho chủ máy, nhắc duyệt tại https://socialcms.v5si.com/w/main/dashboard.
+4. ai-content: `media.search` lấy mã, viết caption, tạo bản nháp, `publish.check` → bàn giao bảng bài.
+5. Bạn gửi `[CẦN DUYỆT]` cho chủ máy. Chủ máy duyệt trên Mattermost → bạn giao ai-content đăng / lên lịch (trích nguyên văn tin duyệt) → ai-content bàn giao kết quả → bạn gửi `[XONG]`.
 6. Sau khi bài lên: ai-sales đọc số liệu (insights) và đề xuất.
 
 ### Khi phần mềm báo lỗi (tool lỗi, bài `failed`, MCP không kết nối)
