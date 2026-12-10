@@ -80,11 +80,18 @@ Theo yêu cầu chủ máy (2026-12-10): **chủ máy chỉ đưa chủ đề tr
   - Lệnh `posts.write` và `media.generate`, quyền mới `posts:ai`.
   - Dịch vụ `services/ai-image.service.js`.
   - Dùng bộ viết bài có sẵn của CMS (post writer: giọng thương hiệu, luật từng nền tảng, kiểm tra dữ kiện).
+- **Đã deploy 2026-12-10:** phiên "MCP cho Social CMS Scheduled app" merge vào `main` (`80e0ac92`), production chạy backend và frontend `80e0ac92`. Bản `pg_dump` trước deploy: `/srv/socialcms-staging/backups/before-80e0ac92-*`.
+- **Đã cấp `posts:ai`** cho token "Hermes local (EP2C602)" lúc 14:05: thêm thẳng vào `agent_tokens.scopes`. Sao lưu dòng token: `/root/socialcms-db-backups/agent_token_c51bb493_20261210-140502.json`.
+  - Gọi thử bằng token: `posts.write` và `media.generate` trả `the CMS has no Gemini API key`. Đúng ý: lệnh dừng trước khi gọi AI.
+  - Hermes đã thấy hai lệnh mới trong tool `cms` sau khi khởi động lại gateway lúc 14:05.
+- **Model ảnh hiện tại đã bị Google tắt:** `gemini-2.5-flash-image-preview` ngừng chạy từ 2026-01-15.
+  - Lưu khoá Gemini xong thì phải chọn model ảnh còn sống trong Settings › AI models.
+  - Trình tạo ảnh và AI designer có sẵn trong app cũng đang dùng model này, nên cũng hỏng theo.
 - **Cần trước khi chạy được:**
-  1. Deploy PR #113. Phiên "MCP cho Social CMS Scheduled app" làm việc này.
+  1. ~~Deploy PR #113~~: xong (`80e0ac92`).
   2. Chủ máy **lưu khoá Gemini API** tại Settings › AI models: https://socialcms.v5si.com/w/main/image-generator-settings. Ngày 2026-12-10, workspace `main` chưa có khoá AI nào, trong DB lẫn biến môi trường, nên mọi tính năng AI của CMS chưa chạy được.
   3. Cũng ở trang đó, chọn **model ảnh Nano Banana mới nhất**. Hiện đang để `gemini-2.5-flash-image-preview`, tên bản xem trước cũ.
-  4. Thêm quyền `posts:ai` cho token Hermes (Claude làm trong DB, có sao lưu).
+  4. ~~Thêm quyền `posts:ai` cho token Hermes~~: xong.
 - Hermes: ai-lead nhận chủ đề. Tin chủ đề của chủ máy chính là duyệt.
   - Giờ mặc định 09:00 / 12:00 / 19:30. Kênh mặc định `A1,A2`.
   - Lead giao ai-content gọi `posts.write` (`language: Vietnamese`, kèm `key` để gọi lại an toàn), rồi báo `[XONG]` kèm mã bài, giờ, ảnh, đoạn đầu caption và dòng `fact check:` nếu có.
