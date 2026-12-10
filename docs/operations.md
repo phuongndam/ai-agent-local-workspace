@@ -44,7 +44,7 @@ Số đo lấy từ buổi chạy thật đầu tiên trên Mattermost: lead + c
 
 | 14 | **Agent cần chủ máy quyết định mà không tag chủ máy**, nên chủ máy không nhận được thông báo | Lúc 23:47, lead viết "chờ anh duyệt" nhưng không tag: thread bắt đầu trước khi đổi SOUL, và Hermes giữ prompt hệ thống cũ suốt phiên | Plugin **`owner-ping`** (`config\hermes\plugins\owner-ping`, hook `transform_llm_output`) tự chèn tag chủ máy vào mọi câu trả lời trên Mattermost có `[PLANNING]` / `[XONG]` / `[VẤN ĐỀ]` / `[CẦN DUYỆT]` hoặc câu kiểu "chờ / cần anh duyệt, quyết, xác nhận". Có hiệu lực cả với phiên cũ. Plugin được cài vào **từng profile** (mỗi profile tìm plugin trong thư mục riêng) bởi `05-setup-agents.ps1`. |
 | 15 | Chủ máy nhắn "duyệt" trên Mattermost nhưng bài vẫn kẹt "chờ duyệt" trong app | Token ở chế độ duyệt: chỉ người bấm duyệt trong app CMS mới cho bài đăng đi | Theo lựa chọn của chủ máy: token Hermes chuyển sang `direct`. Đã sửa thẳng trong DB trên cav-vps (2026-12-10 08:57, có sao lưu; xem `projects\social-cms-scheduler\README.md`). Chủ máy duyệt trên Mattermost; quy tắc trong SOUL lead / content / researcher bắt agent chờ tin duyệt của chính chủ máy. Code CMS mới (chính sách theo workspace + CLI) nằm trên nhánh `feat/agent-direct-publish-policy`, chưa deploy. |
-| 16 | Máy khởi động lại lúc 00:02 làm tắt model, gateway và việc đang dở | Log gateway dừng ngang lúc lead đang xử lý tin duyệt | Bật lại bằng `scripts\start-team.bat`. Đề xuất: tự chạy `start-team.bat` khi đăng nhập Windows (Task Scheduler). |
+| 16 | Máy khởi động lại lúc 00:02 làm tắt model, gateway và việc đang dở | Log gateway dừng ngang lúc lead đang xử lý tin duyệt | Bật lại bằng `scripts\start-team.bat`. Đề xuất: tự chạy `start-team.bat` khi đăng nhập Windows (Task Scheduler). Nguyên nhân máy sập: xem mục "Màn hình xanh" bên dưới. |
 
 Về nén context và phiên làm việc: Hermes **đã có sẵn** cơ chế nén (`compression.enabled`). Mặc định với cửa sổ 192K, nó chỉ nén khi phiên lên ~147K (75%). Mỗi thread Mattermost và mỗi task kanban đã là **một phiên riêng**. Context phình to trong **một** task dài, ví dụ operator chụp màn hình và quét cây giao diện Chrome nhiều lần.
 
@@ -60,6 +60,35 @@ Về nén context và phiên làm việc: Hermes **đã có sẵn** cơ chế n�
 | Lead giao 1 bước cho coder | Lead và coder xác nhận qua lại thêm 2–4 lượt | Giao 1 tin, coder báo 1 tin, lead tổng hợp 1 tin (8,4 phút, lead còn ở `high`) |
 | Lead giao 2 bước liên tiếp cho coder | Lần giao thứ hai bị nuốt mất (mục 7) | Đủ 2 bước, tổng **3 phút** (lead ở `low`) |
 - **Cache prompt của llama-server:** khi chỉ một agent chạy, phần lớn yêu cầu dùng lại cache (LCP similarity 0,9–0,99). Khi hai agent chạy xen kẽ, model phải đọc lại 15–72K token, mất 30–100 giây mỗi lần. Đây thêm một lý do phải tránh việc hai agent làm cùng lúc.
+
+## Màn hình xanh và máy tự khởi động lại (điều tra 2026-12-10)
+Lấy từ Event Viewer 40 ngày (`System`: Kernel-Power 41, storahci 129, volmgr 161, Hyper-V-Hypervisor 129; `Application`: WER 1001).
+
+**Bằng chứng**
+- 3 lần màn hình xanh **0xEF CRITICAL_PROCESS_DIED** (một tiến trình hệ thống bắt buộc phải sống đã chết): 2026-12-09 19:40, 12-10 00:02, 12-10 10:46. Lần nào Windows cũng **không ghi được file dump** (volmgr 161), nên không biết tiến trình nào.
+- Lúc sập, team đang **rảnh**: gateway không có việc từ 10:21 đến 10:46, 23:55 đến 00:02. Vậy **tải AI không phải thứ làm sập máy**.
+- Không có lỗi phần cứng WHEA (RAM ECC, CPU, PCIe). Không có lỗi driver card đồ hoạ (nvlddmkm, TDR). Không thiếu bộ nhớ (commit 16/96 GB, không có sự kiện low-memory).
+- **storahci 129 "Reset to device, \Device\RaidPort0"** 9 lần từ 2026-11-09, **trước khi có dự án AI**. `RaidPort0` là chip SATA **Marvell 88SE9230** (PCI bus 8, gắn vào cổng PCIe của chipset). Chip này đang giữ **ổ hệ thống C:** (SSD P3-256, cổng 2) và HDD D: (cổng 0). SSD TEAM (E:) cắm ở chip Intel C602, NVMe (F:) ở cổng PCIe của CPU2.
+- Trước dự án AI máy đã sập: 11-17, 11-24, 11-26, 11-30 (treo, không có mã lỗi) và 12-04 **0x154 UNEXPECTED_STORE_EXCEPTION** (thường do đọc ổ đĩa lỗi).
+- Chiều 2026-12-09 (14:03–15:20, lúc vào BIOS đổi PCIe sang Gen3): 6 lần treo **khi đang tắt máy**, 2 lần phải giữ nút nguồn, mã 0xA0 và 0x9F.
+- Từ 2026-12-09 14:37, Windows thấy **IOMMU (Intel VT-d) bật**: 23 lần khởi động trước đó ghi `Hardware present: false`, 8 lần sau đó ghi `true`. Ba lần 0xEF đều sau thời điểm này: sập từ khoảng 1 lần/tuần tăng lên 3 lần trong 15 giờ.
+- WER `LiveKernelEvent 193` (dxgkrnl live dump) xuất hiện ngay sau mỗi lần khởi động và vài lần ban đêm. Đây là bản ghi, không làm sập máy.
+
+**Kết luận (khả năng cao nhất).** Ổ hệ thống C: nằm sau chip Marvell 9230, chip này tự reset. Khi ổ C không trả lời, tiến trình hệ thống không đọc được trang bộ nhớ từ đĩa và chết, gây 0xEF. File dump cũng phải ghi qua chính chip đó nên ghi không được. Từ khi VT-d bật, máy sập dày hơn. Trên Linux, chip Marvell 9230 cần bản vá riêng mới chạy ổn với IOMMU. HDD D: tự tắt sau 20 phút không dùng (power plan), lúc quay lại có thể làm chip treo. Chưa chứng minh được vì không có file dump.
+
+**Cách xử lý, theo thứ tự** (bước 1–3 do chủ máy làm, cần tắt máy):
+1. Chuyển **SSD ổ C sang cổng SATA của chip Intel C602**: cổng 6 Gb/s còn trống, cạnh cổng của SSD TEAM. Chuyển HDD sang cổng Intel 3 Gb/s. Sau đó chỉnh lại thứ tự boot trong BIOS. Khi không còn ổ nào trên Marvell, có thể tắt chip này trong BIOS.
+2. Nếu chưa chuyển cáp được: **tắt Intel VT-d** trong BIOS (cùng trang North Bridge Configuration với PCIe link speed), để máy về lại trạng thái trước 2026-12-09. WSL2 và Docker chỉ cần VT-x, không cần VT-d.
+3. Thay cáp SATA của ổ C. Xem SMART bằng CrystalDiskInfo (cần quyền admin): chú ý "UDMA CRC Error Count" (lỗi cáp) và "Reallocated Sectors".
+4. Không cho HDD tự ngủ: `powercfg /change disk-timeout-ac 0`.
+5. Để team tự chạy lại sau mỗi lần máy khởi động: thêm `scripts\start-team.bat` vào Task Scheduler (chạy khi đăng nhập).
+
+**Giới hạn đang đặt cho AI local:**
+- llama-server: `-t 20` (một nửa số luồng của 2 CPU), `--parallel 1`, context 192K, ưu tiên AboveNormal (không phải Realtime).
+- Hermes: một agent chạy một lúc (`kanban.max_in_progress = 1`), nén context ở 64K token.
+- Chưa giới hạn công suất GPU, vì không có lỗi GPU nào.
+
+Tải AI làm máy chạy 24/7. Nhờ vậy lỗi ổ đĩa lộ ra thường hơn, nhưng tải không phải nguyên nhân.
 
 ## Quy tắc khi vận hành
 - **Nhắn đúng người:** `@ai-lead` cho việc cần chia; `@ai-coder` / `@ai-researcher` / `@ai-operator` khi biết rõ ai làm. Mỗi tin chỉ nhắc một bot.
