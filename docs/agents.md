@@ -37,7 +37,7 @@ Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự
 ## Ghi chú kỹ thuật
 - **Vì sao Hermes nằm trong `runtime\hermes` mà không phải `%LOCALAPPDATA%\hermes`:** ứng dụng Claude desktop chạy trong container MSIX. Thư mục **mới** mà nó tạo trong AppData bị chuyển hướng vào kho riêng của nó, nên các chương trình khác không thấy. Đặt ở F: thì ai chạy cũng thấy cùng một chỗ. Biến môi trường người dùng `HERMES_HOME`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` trỏ vào `F:\AI-local-workspace\runtime\...`.
 - Windows-MCP 0.9.x chỉ nói giao thức MCP `2026-07-28`, nên config phải có `protocol: "2026-07-28"` (Hermes và OpenCode đều đã đặt).
-- **Computer use** (cua-driver) của Hermes cần chạy `hermes computer-use install --upgrade` **một lần** trong terminal của bạn, vì bước này cần bấm UAC. Agent Điều khiển máy vẫn làm việc được bằng Windows-MCP.
+- **Computer use** (cua-driver) của Hermes đã cài: `runtime\hermes\tools\cua-driver-0.52.0-win32-x64`. Lệnh `hermes -p operator computer-use doctor` (2026-12-10) báo đủ: UIAutomation đọc được cây giao diện, Windows Graphics Capture chụp được màn hình. Trên Mattermost, ai-operator có cả `computer_use` lẫn Windows-MCP 0.9.1 (`hermes -p operator tools list --platform mattermost`). Bản mới hơn: `hermes computer-use install --upgrade` trong terminal của bạn (cần bấm UAC).
 - Windows-MCP có hộp thoại xin quyền điều khiển máy (tự đồng ý sau 10 giây nếu không trả lời). Muốn tắt điều khiển: đặt `WINDOWS_MCP_CONTROL=false`.
 - Tool có sẵn của từng agent: `runtime\hermes\bin\hermes.exe -p <profile> tools list`. MCP: `... -p <profile> mcp list`.
 
