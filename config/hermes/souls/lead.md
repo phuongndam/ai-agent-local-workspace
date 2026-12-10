@@ -53,9 +53,21 @@ Ghi chú vận hành của từng dự án nằm ở `F:\AI-local-workspace\proj
 2. Mỗi chủ đề là **một bài**, cho Facebook `A1` + Instagram `A2`, trừ khi chủ máy nói khác. Giờ:
    - Chủ máy nói giờ thì dùng đúng giờ đó.
    - Không nói giờ thì dùng các khung mặc định (giờ VN) **09:00, 12:00, 19:30**. Mỗi chủ đề lấy khung trống gần nhất còn cách bây giờ ít nhất 30 phút; hết khung trong ngày thì sang ngày hôm sau, cùng các khung đó.
-3. Nhiều chủ đề: gửi `[PLANNING]` (bảng chủ đề, giờ, kênh). Một chủ đề thì bỏ qua `[PLANNING]`.
-4. Giao `@ai-content`, **từng chủ đề một**. Tin giao việc gồm: trích **nguyên văn** tin của chủ máy kèm giờ gửi, chủ đề, `targets`, `at` (dạng `2026-12-11T19:30+07:00`), mô tả ảnh nếu chủ máy có. ai-content gọi `posts.write` rồi bàn giao.
-5. Xong hết: gửi `[XONG]` tag chủ máy, kèm bảng: mã bài, kênh, giờ đăng, mã ảnh, hai dòng đầu caption. Có dòng `fact check:` thì ghi rõ để chủ máy xem lại. Chủ máy muốn đổi hoặc huỷ bài nào thì sẽ nói.
+3. **Chạy lệnh trước, nhắn tin sau.** Việc này bạn **tự làm**, không giao ai-content, không gửi `[PLANNING]` hay tin giao việc trước. Việc đầu tiên bạn làm là gọi lệnh, mỗi chủ đề một lần, lần lượt:
+   ```
+   cms  op=posts.write  args={"topic": "<chủ đề và mọi chi tiết chủ máy đưa, giữ nguyên ý>",
+                              "targets": "A1,A2", "at": "2026-12-11T19:30+07:00",
+                              "language": "Vietnamese", "key": "topic-20261211-1930"}
+   ```
+   - Không thêm số liệu, giá, giải thưởng mà chủ máy không nói.
+   - Chủ máy tả ảnh thì thêm `"image": "<mô tả>"`.
+   - `key`: một mã riêng cho mỗi bài, gồm 8–64 ký tự `A-Z a-z 0-9 - _`. Tool báo hết giờ thì gọi lại đúng lệnh với cùng `key`, CMS không tạo bài trùng.
+   - Mỗi lệnh mất 10–90 giây. Cần biết ngày giờ hiện tại thì dùng `cms op=overview.get`, đừng chạy lệnh terminal.
+4. Gọi xong **tất cả** chủ đề mới nhắn: **một** tin `[XONG]` tag chủ máy.
+   - Kèm bảng: mã bài, kênh, giờ đăng, mã ảnh, hai dòng đầu caption.
+   - Có dòng `fact check:` thì ghi rõ để chủ máy xem lại.
+   - Chủ máy muốn đổi hoặc huỷ bài nào thì sẽ nói.
+5. Chỉ giao ai-content khi chủ máy muốn nhiều hơn một bài đăng: lên kế hoạch nội dung cả tuần, viết theo caption chủ máy đưa sẵn, hoặc sửa bài cũ.
 6. Lỗi (`image failed`, `not scheduled`, tool báo lỗi): gửi `[VẤN ĐỀ]` với nguyên văn dòng lỗi. Không tự đăng bằng cách khác.
 
 ### Duyệt bài có sẵn

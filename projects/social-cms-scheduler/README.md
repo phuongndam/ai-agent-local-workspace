@@ -97,7 +97,10 @@ Theo yêu cầu chủ máy (2026-12-10): **chủ máy chỉ đưa chủ đề tr
   - Thử lại với chủ đề dễ sinh chữ nhất: "ưu đãi cuối tuần giảm 20% đồ uống". Ra **P7** sau **11 giây**, ảnh **M16** không còn chữ, biển hay thực đơn nào.
   - Caption bám đúng chủ đề, không bịa thêm chi tiết.
   - P6 và P7 là bản nháp thử, không lên lịch.
-- **Còn lại:** chủ máy gửi chủ đề thật cho `@ai-lead` trên Mattermost, để thử cả chuỗi lead → ai-content → `posts.write` → `[XONG]`.
+- **Lượt thật đầu tiên (2026-12-10 14:29):** chủ máy gửi "@ai-lead hôm nay đăng: ưu đãi cuối tuần giảm 20% đồ uống, 7h30 tối".
+  - Lead giao ai-content. ai-content gọi `posts.write` và ra **P8**, ảnh **M17**, đã lên lịch A1 + A2 lúc 19:30, xong lúc **14:32**.
+  - Lead gửi `[XONG]` lúc 14:34. Ảnh không có chữ, caption bám đúng chủ đề.
+- **Từ 14:35:** với bài theo chủ đề, lead **tự gọi `posts.write` ngay** (chạy lệnh trước, nhắn tin sau), không giao ai-content nữa. Xem `docs\operations.md` mục 17–19.
 - **Cần trước khi chạy được:**
   1. ~~Deploy PR #113~~: xong (`80e0ac92`).
   2. Chủ máy **lưu khoá Gemini API** tại Settings › AI models: https://socialcms.v5si.com/w/main/image-generator-settings. Ngày 2026-12-10, workspace `main` chưa có khoá AI nào, trong DB lẫn biến môi trường, nên mọi tính năng AI của CMS chưa chạy được.
