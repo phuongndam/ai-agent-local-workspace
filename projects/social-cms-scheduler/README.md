@@ -93,6 +93,11 @@ Theo yêu cầu chủ máy (2026-12-10): **chủ máy chỉ đưa chủ đề tr
   - `publish.check` báo sẵn sàng cho A1, A2. Fact check không gắn cờ gì.
   - Lỗi: ảnh có cuốn sách mang tựa tiểu thuyết thật, dù prompt cấm chữ. Sửa prompt (loại bìa sách, biển hiệu, thực đơn, nhãn, bao bì, màn hình) ở PR [#114](https://github.com/v5si-team/social-cms-scheduler/pull/114).
   - P6 vẫn là bản nháp thử.
+- **Bản sửa #114 đã deploy** (backend `76973bae`).
+  - Thử lại với chủ đề dễ sinh chữ nhất: "ưu đãi cuối tuần giảm 20% đồ uống". Ra **P7** sau **11 giây**, ảnh **M16** không còn chữ, biển hay thực đơn nào.
+  - Caption bám đúng chủ đề, không bịa thêm chi tiết.
+  - P6 và P7 là bản nháp thử, không lên lịch.
+- **Còn lại:** chủ máy gửi chủ đề thật cho `@ai-lead` trên Mattermost, để thử cả chuỗi lead → ai-content → `posts.write` → `[XONG]`.
 - **Cần trước khi chạy được:**
   1. ~~Deploy PR #113~~: xong (`80e0ac92`).
   2. Chủ máy **lưu khoá Gemini API** tại Settings › AI models: https://socialcms.v5si.com/w/main/image-generator-settings. Ngày 2026-12-10, workspace `main` chưa có khoá AI nào, trong DB lẫn biến môi trường, nên mọi tính năng AI của CMS chưa chạy được.
