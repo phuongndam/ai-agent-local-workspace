@@ -94,6 +94,30 @@ Lấy từ Event Viewer 40 ngày (`System`: Kernel-Power 41, storahci 129, volmg
 - Theo thông số chip C602, cổng 0–1 chạy 6 Gb/s, cổng 2–5 chạy 3 Gb/s. Ổ C đang ở cổng 3 Gb/s. Máy vẫn ổn định, nhưng nên đổi chỗ cáp của C: và D: để SSD hệ thống dùng cổng 6 Gb/s (HDD không cần).
 - Ngay trước lần đổi này, máy lại sập **khi đang tắt** (0xA0 INTERNAL_POWER_ERROR, tham số 1 = 0xC, `SleepInProgress = 6`) và dump lại không ghi được. Đây là cùng mã với lần 2026-12-09 14:03, cả hai lần đều khi ổ C còn trên Marvell. Fast Startup đang bật: khi tắt máy, Windows ghi xuống ổ C qua cùng đường mà file dump dùng.
 - Cần theo dõi tiếp: nếu ổ C trên Intel mà vẫn sập, Windows sẽ ghi được file dump vào `C:\Windows\Minidump`, nên sẽ biết được nguyên nhân thật.
+- Đo tốc độ đọc thật, không qua cache (`FILE_FLAG_NO_BUFFERING`), lúc 12:00: ổ C khoảng **250 MB/s**, đúng trần cổng 3 Gb/s. Ổ E (cổng 1, 6 Gb/s) được 387 MB/s. Vậy ổ C vẫn đang ở cổng 3 Gb/s.
+
+## Ổ đĩa: C cho Windows, F chỉ cho AI local
+Quy định của chủ máy: **C: dành cho Windows và phần mềm chính, F: (NVMe) chỉ dùng cho AI local.**
+
+Kiểm tra 2026-12-10: phần nặng của AI **đã nằm trên F: từ đầu**:
+- llama-server (`runtime\llama.cpp`) và model (`models\...`, đọc qua mmap từ F:);
+- Hermes, kèm Python, Node, session, log (`runtime\hermes`);
+- Windows-MCP (`runtime\uv`), profile Playwright (`runtime\playwright-profile`), log model (`logs\`).
+
+Lúc máy sập, team không đọc model từ ổ C. Nhưng Windows luôn cần ổ C, nên ổ C hỏng thì máy vẫn sập, dù AI chạy ở đâu.
+
+Còn lại trên C: một số phần nhỏ. Đã chuyển sang F: ngày 2026-12-10:
+| Phần | Trước (C:) | Giờ (F:) |
+|---|---|---|
+| opencode, playwright-mcp, chrome-devtools-mcp (đọc lúc agent khởi động) | `%APPDATA%\npm` | `runtime\npm`. `scripts\team.ps1` đưa thư mục này lên đầu PATH. `install\03-install-tools.ps1` cài thẳng vào đây (`npm install -g --prefix`) |
+| File tạm của gateway và mọi tool nó chạy | `%LOCALAPPDATA%\Temp` | `runtime\tmp` (biến `TEMP` / `TMP` chỉ đặt trong `team.ps1`, không đổi cho cả Windows) |
+| Cache npm / uv / opencode | `%LOCALAPPDATA%\npm-cache`, `%LOCALAPPDATA%\uv`, `~\.cache` | `runtime\cache\{npm,uv,xdg}` |
+
+Những thứ vẫn còn trên C:, không thuộc team:
+- Bản cũ của 3 công cụ npm trong `%APPDATA%\npm`. Team không dùng nữa; xoá được khi chủ máy đồng ý.
+- Ollama (`%LOCALAPPDATA%\Programs\Ollama`, 3,4 GB, không có model nào). Đây là ứng dụng riêng của chủ máy, không thuộc team. Nó tự chạy nền cùng Windows.
+- Thư mục tạm và plugin của Claude desktop.
+- File pagefile của Windows.
 
 **Giới hạn đang đặt cho AI local:**
 - llama-server: `-t 20` (một nửa số luồng của 2 CPU), `--parallel 1`, context 192K, ưu tiên AboveNormal (không phải Realtime).

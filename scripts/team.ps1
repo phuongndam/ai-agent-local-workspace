@@ -16,6 +16,17 @@ $env:HERMES_HOME = Join-Path $Root 'runtime\hermes'
 $HermesExe = Join-Path $env:HERMES_HOME 'bin\hermes.exe'
 if (-not (Test-Path $HermesExe)) { throw "Hermes not installed. Run install\04-install-hermes.ps1" }
 $env:Path = (Join-Path $env:HERMES_HOME 'bin') + ';' + $env:Path
+# Drive rule: C: is for Windows and the owner's main software, F: only for local AI. The gateway and everything
+# it starts (MCP servers, opencode, python tools) inherit these, so their tools, temp files and caches stay on F:.
+# npm tools (opencode, playwright-mcp, chrome-devtools-mcp) live in runtime\npm (install\03-install-tools.ps1).
+$Runtime = Join-Path $Root 'runtime'
+$env:Path = (Join-Path $Runtime 'npm') + ';' + $env:Path
+$env:TEMP = Join-Path $Runtime 'tmp'
+$env:TMP = $env:TEMP
+$env:npm_config_cache = Join-Path $Runtime 'cache\npm'
+$env:UV_CACHE_DIR = Join-Path $Runtime 'cache\uv'
+$env:XDG_CACHE_HOME = Join-Path $Runtime 'cache\xdg'
+foreach ($d in $env:TEMP, $env:npm_config_cache, $env:UV_CACHE_DIR, $env:XDG_CACHE_HOME) { New-Item -ItemType Directory -Force $d | Out-Null }
 # Hermes prints UTF-8 (Vietnamese text, check marks, box lines). Without this, Windows PowerShell decodes it
 # with the console's OEM code page (437) and shows mojibake such as "Tß║ío" instead of "Tạo".
 $utf8 = New-Object System.Text.UTF8Encoding $false

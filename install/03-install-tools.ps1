@@ -17,7 +17,13 @@ Add-UserPath (Join-Path $env:APPDATA 'Python\Python314\Scripts')
 Add-UserPath (Join-Path $env:USERPROFILE '.local\bin')     # uv tool shims
 
 # 2. OpenCode v2 (official package, github.com/anomalyco/opencode)
-npm install -g @opencode/cli@latest
+#    npm tools for the agents go to <repo>\runtime\npm, not %APPDATA%\npm: C: is for Windows and the owner's
+#    main software, the AI drive holds everything AI. scripts\team.ps1 puts runtime\npm first on PATH.
+$npmPrefix = Join-Path $root 'runtime\npm'
+New-Item -ItemType Directory -Force $npmPrefix | Out-Null
+$env:npm_config_cache = Join-Path $root 'runtime\cache\npm'
+Add-UserPath $npmPrefix
+npm install -g --prefix $npmPrefix @opencode/cli@latest
 if ($LASTEXITCODE -ne 0) { throw 'OpenCode install failed' }
 
 # 3. MCP servers, pre-installed so agents start them fast.
@@ -28,7 +34,7 @@ $env:UV_PYTHON_INSTALL_DIR = Join-Path $root 'runtime\uv\python'
 [Environment]::SetEnvironmentVariable('UV_PYTHON_INSTALL_DIR', $env:UV_PYTHON_INSTALL_DIR, 'User')
 uv tool install --force --upgrade windows-mcp               # real mouse/keyboard + UI tree of any Windows app
 if ($LASTEXITCODE -ne 0) { throw 'windows-mcp install failed' }
-npm install -g @playwright/mcp@latest chrome-devtools-mcp@latest
+npm install -g --prefix $npmPrefix @playwright/mcp@latest chrome-devtools-mcp@latest
 if ($LASTEXITCODE -ne 0) { throw 'MCP npm install failed' }
 
 # 4. Playwright MCP drives the installed Google Chrome with its own profile (runtime\playwright-profile),
