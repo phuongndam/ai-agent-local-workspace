@@ -68,7 +68,8 @@ PR [v5si-team/social-cms-scheduler#112](https://github.com/v5si-team/social-cms-
 ### Đi kèm từ nhánh R2 (#111), liên quan tới agent
 - Media lưu trên Cloudflare R2. Ảnh/video được chuyển định dạng cho từng nền tảng; lệnh đăng chờ media chuyển xong mới đi.
 - `media.import` nhận thêm HEIC/HEIF/AVIF và M4V/WebM/MKV/AVI/3GP/MPEG/WMV.
-- Token "Hermes local (EP2C602)" **không có** quyền "Import media from links" (`media:create`). Muốn agent tự nhập media từ link thì phải thêm quyền này cho token (hoặc tạo token mới). Hiện media được đưa vào Library qua giao diện web (ai-operator).
+- Từ 2026-12-10 09:39, token "Hermes local (EP2C602)" có thêm quyền "Import media from links" (`media:create`), theo yêu cầu chủ máy. Quyền được thêm thẳng trong DB (`agent_tokens.scopes`), có sao lưu `/root/socialcms-db-backups/agent_token_c51bb493_20261210-093920.json`. Đã kiểm tra: `media.import` với địa chỉ sai trả lỗi địa chỉ, không phải lỗi quyền. Quy tắc trong SOUL không đổi: agent chỉ gọi `media.import` khi chủ máy cho phép rõ cho việc đó. Giới hạn 20 lần/giờ.
+- File mẫu từ điện thoại để thử (công khai, sẽ bị xoá sau khi thử): `https://socialcms-media.v5si.com/_samples/{iphone-photo.heic,iphone-p3-rotated.jpg,android-photo.avif,iphone-4k-hdr.mov,old-camera.avi}`.
 - Workspace chạy chế độ `WORKSPACE_STRICT`. Lệnh `agent-token-mode.js` đã được sửa để chạy đúng chế độ này (`6a1dd9ff`).
 
 ## Quy trình team lên lịch bài lên trang Facebook
