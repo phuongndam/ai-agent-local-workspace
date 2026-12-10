@@ -89,6 +89,12 @@ Lấy từ Event Viewer 40 ngày (`System`: Kernel-Power 41, storahci 129, volmg
 - Lần tắt máy 11:21 chưa tắt xong thì máy mất điện (Kernel-Power 41, `SleepInProgress = 6`).
 - Cách tự kiểm tra sau khi đổi cáp: `Get-Disk | ft Number,FriendlyName,Location`. Ổ trên Marvell hiện `Bus 8`, ổ trên Intel hiện `Bus 0 : Device 31 : Function 2`.
 
+**Lần đổi thứ hai (khởi động lại 2026-12-10 11:50): đã đúng.**
+- Cả 3 ổ SATA đã sang chip Intel C602 (`Bus 0 : Device 31 : Function 2 : Adapter 1`): D: (HDD) cổng 0, E: (SSD TEAM) cổng 1, C: (ổ hệ thống) cổng 2. Chip Marvell không còn ổ nào. VT-d vẫn tắt.
+- Theo thông số chip C602, cổng 0–1 chạy 6 Gb/s, cổng 2–5 chạy 3 Gb/s. Ổ C đang ở cổng 3 Gb/s. Máy vẫn ổn định, nhưng nên đổi chỗ cáp của C: và D: để SSD hệ thống dùng cổng 6 Gb/s (HDD không cần).
+- Ngay trước lần đổi này, máy lại sập **khi đang tắt** (0xA0 INTERNAL_POWER_ERROR, tham số 1 = 0xC, `SleepInProgress = 6`) và dump lại không ghi được. Đây là cùng mã với lần 2026-12-09 14:03, cả hai lần đều khi ổ C còn trên Marvell. Fast Startup đang bật: khi tắt máy, Windows ghi xuống ổ C qua cùng đường mà file dump dùng.
+- Cần theo dõi tiếp: nếu ổ C trên Intel mà vẫn sập, Windows sẽ ghi được file dump vào `C:\Windows\Minidump`, nên sẽ biết được nguyên nhân thật.
+
 **Giới hạn đang đặt cho AI local:**
 - llama-server: `-t 20` (một nửa số luồng của 2 CPU), `--parallel 1`, context 192K, ưu tiên AboveNormal (không phải Realtime).
 - Hermes: một agent chạy một lúc (`kanban.max_in_progress = 1`), nén context ở 64K token.
