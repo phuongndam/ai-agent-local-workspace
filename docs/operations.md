@@ -83,6 +83,12 @@ Lấy từ Event Viewer 40 ngày (`System`: Kernel-Power 41, storahci 129, volmg
 4. Không cho HDD tự ngủ: `powercfg /change disk-timeout-ac 0`. **Đã làm 2026-12-10 11:18** (power plan High performance: trước 1200 giây, nay 0 = không bao giờ).
 5. Để team tự chạy lại sau mỗi lần máy khởi động: thêm `scripts\start-team.bat` vào Task Scheduler (chạy khi đăng nhập).
 
+**Kiểm tra sau khi chủ máy đổi cổng SATA và tắt VT-d (khởi động lại 2026-12-10 11:29):**
+- VT-d: **đã tắt**. Lần khởi động 11:29 ghi `Hardware present: false`.
+- Cổng SATA: **chưa đúng ý**. Cả 3 ổ SATA giờ đều nằm trên chip Marvell (PCI bus 8): D: cổng 0, E: (SSD TEAM) cổng 1, C: cổng 2. Chip Intel C602 không còn ổ nào. SSD TEAM đã bị chuyển từ chip Intel sang Marvell, còn ổ C vẫn ở chỗ cũ.
+- Lần tắt máy 11:21 chưa tắt xong thì máy mất điện (Kernel-Power 41, `SleepInProgress = 6`).
+- Cách tự kiểm tra sau khi đổi cáp: `Get-Disk | ft Number,FriendlyName,Location`. Ổ trên Marvell hiện `Bus 8`, ổ trên Intel hiện `Bus 0 : Device 31 : Function 2`.
+
 **Giới hạn đang đặt cho AI local:**
 - llama-server: `-t 20` (một nửa số luồng của 2 CPU), `--parallel 1`, context 192K, ưu tiên AboveNormal (không phải Realtime).
 - Hermes: một agent chạy một lúc (`kanban.max_in_progress = 1`), nén context ở 64K token.
