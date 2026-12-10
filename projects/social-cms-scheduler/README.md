@@ -34,11 +34,13 @@ App tạo nội dung bằng AI và đăng/lên lịch bài lên kênh social c�
 | `overview` | Bài đã lên lịch / lỗi / nháp, kênh có vấn đề, giờ hiện tại | Đọc |
 | `posts.list`, `posts.get` | Liệt kê / đọc bài | Đọc |
 | `posts.create`, `posts.update`, `posts.archive` (+ `undo`) | Tạo / sửa / lưu trữ **bản nháp** | Ghi |
+| `posts.write` | **CMS tự viết bài từ chủ đề**: caption từng kênh (Gemini), ảnh 4:5 (Nano Banana), tạo nháp, có `at` thì lên lịch luôn. Cần quyền `posts:ai` (PR #113) | **Đăng bài** |
 | `publish.check` | Kiểm bài theo luật kênh trước khi đăng | Đọc |
 | `publish.schedule`, `publish.now`, `publish.retry` | Lên lịch / đăng ngay / gửi lại | **Đăng bài** |
 | `publish.cancel` | Huỷ lịch chưa chạy | Ghi |
 | `channels.list`, `channels.rules`, `channels.health` | Kênh đã kết nối, luật đăng, tình trạng | Đọc |
 | `media.search`, `media.get`, `media.import` | Thư viện media (import: 20 lần/giờ) | Đọc / Ghi |
+| `media.generate` | Tạo ảnh mới, hoặc sửa một ảnh trong thư viện thành ảnh mới, bằng AI (30 lần/giờ). Cần `posts:ai` (PR #113) | Ghi |
 | `insights.summary`, `insights.top_posts`, `insights.website` | Số liệu kết quả | Đọc |
 
 Tên `op` chính xác luôn tra bằng `cms_help`, vì server có thể đổi.
@@ -72,7 +74,24 @@ PR [v5si-team/social-cms-scheduler#112](https://github.com/v5si-team/social-cms-
 - File mẫu từ điện thoại để thử (công khai, sẽ bị xoá sau khi thử): `https://socialcms-media.v5si.com/_samples/{iphone-photo.heic,iphone-p3-rotated.jpg,android-photo.avif,iphone-4k-hdr.mov,old-camera.avi}`.
 - Workspace chạy chế độ `WORKSPACE_STRICT`. Lệnh `agent-token-mode.js` đã được sửa để chạy đúng chế độ này (`6a1dd9ff`).
 
-## Quy trình team lên lịch bài lên trang Facebook
+## CMS tự viết bài và tạo ảnh bằng AI (PR #113)
+Theo yêu cầu chủ máy (2026-12-10): **chủ máy chỉ đưa chủ đề trong ngày**, CMS tự viết caption, tự tạo ảnh và lên lịch. Team Hermes không còn phải tự viết caption hay làm ảnh.
+- Code: PR [v5si-team/social-cms-scheduler#113](https://github.com/v5si-team/social-cms-scheduler/pull/113), nhánh `feat/agent-ai-content`.
+  - Lệnh `posts.write` và `media.generate`, quyền mới `posts:ai`.
+  - Dịch vụ `services/ai-image.service.js`.
+  - Dùng bộ viết bài có sẵn của CMS (post writer: giọng thương hiệu, luật từng nền tảng, kiểm tra dữ kiện).
+- **Cần trước khi chạy được:**
+  1. Deploy PR #113. Phiên "MCP cho Social CMS Scheduled app" làm việc này.
+  2. Chủ máy **lưu khoá Gemini API** tại Settings › AI models: https://socialcms.v5si.com/w/main/image-generator-settings. Ngày 2026-12-10, workspace `main` chưa có khoá AI nào, trong DB lẫn biến môi trường, nên mọi tính năng AI của CMS chưa chạy được.
+  3. Cũng ở trang đó, chọn **model ảnh Nano Banana mới nhất**. Hiện đang để `gemini-2.5-flash-image-preview`, tên bản xem trước cũ.
+  4. Thêm quyền `posts:ai` cho token Hermes (Claude làm trong DB, có sao lưu).
+- Hermes: ai-lead nhận chủ đề. Tin chủ đề của chủ máy chính là duyệt.
+  - Giờ mặc định 09:00 / 12:00 / 19:30. Kênh mặc định `A1,A2`.
+  - Lead giao ai-content gọi `posts.write` (`language: Vietnamese`, kèm `key` để gọi lại an toàn), rồi báo `[XONG]` kèm mã bài, giờ, ảnh, đoạn đầu caption và dòng `fact check:` nếu có.
+  - Xem `config\hermes\souls\lead.md` và `content.md`.
+- Một lần `posts.write` mất 20–90 giây. Hermes chờ tool tối đa 120 giây, proxy Cloudflare 100 giây. CMS tự dừng các bước AI kịp trước giới hạn đó.
+
+## Quy trình cũ: team tự viết bài và lên lịch lên trang Facebook
 | Bước | Ai | Việc |
 |---|---|---|
 | 1 | Chủ máy | Nhắn `@ai-lead` kế hoạch: chủ đề, số bài, ngày giờ (mặc định giờ Việt Nam, 9:00 / 19:00) |
