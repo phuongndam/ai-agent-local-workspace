@@ -50,6 +50,21 @@ Từ 2026-12-10, theo lựa chọn của chủ máy, token Hermes ở **chế đ
 - **Phải hỏi chủ máy và chờ đồng ý cho đúng bài đó:** `publish.retry`, `publish.cancel`, `posts.archive`, `media.import`.
 - Muốn quay lại chế độ duyệt trong app: Settings → Agent access → Everyone's agent access → tắt *Publish directly* cho token "Hermes local (EP2C602)". Sau đó sửa lại SOUL (lead, content, researcher) cho khớp.
 
+### Đã bật như thế nào (2026-12-10, theo yêu cầu chủ máy)
+- Server đang chạy `socialcms.v5si.com`: **cav-vps** (SSH alias `cav-vps`, 103.200.22.44), các container `socialcms-staging-*`, database `socialcms_staging`. Lưu ý: server `cms-client` (52.221.234.234) chạy bản CMS cũ, **không phải** server này.
+- Chủ token có vai trò admin, nên có quyền `posts:publish`. Đã sửa đúng **một dòng** trong bảng `agent_tokens` (id `c51bb493-59ad-4431-8519-94fba0765c32`): `publish_mode` từ `approval` sang `direct`.
+- Bản sao lưu dòng token trước khi sửa: `/root/socialcms-db-backups/agent_token_c51bb493_20261210-085752.json` trên cav-vps.
+- Khôi phục về chế độ duyệt:
+  ```bash
+  ssh cav-vps 'docker exec socialcms-staging-db-1 sh -c "psql -U \$POSTGRES_USER -d \$POSTGRES_DB -c \"update agent_tokens set publish_mode='"'"'approval'"'"' where id='"'"'c51bb493-59ad-4431-8519-94fba0765c32'"'"'\""'
+  ```
+
+### Code mới trong repo CMS (chưa deploy)
+Nhánh `feat/agent-direct-publish-policy` (commit `52dee473`, worktree `E:\Dev\CMS\hermes-wt\agent-direct-publish`, tách từ `origin/main`). Commit này chỉ ở máy local, **chưa push, chưa deploy**. Nội dung:
+- `AGENT_DIRECT_PUBLISH_WORKSPACES=main`: mọi token agent của workspace được liệt kê đăng thẳng. Chủ token vẫn phải có quyền đăng, và bài chỉ lên kênh thuộc property mà token được phép.
+- `node scripts/agent-token-mode.js --list | --name "<token>" --mode direct|approval`: đổi chế độ token ngay trên server, cùng quy tắc kiểm tra với app.
+- Test: 52 bộ, 541 test đều qua.
+
 ## Quy trình team lên lịch bài lên trang Facebook
 | Bước | Ai | Việc |
 |---|---|---|
