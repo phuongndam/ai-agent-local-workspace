@@ -80,7 +80,7 @@ Lấy từ Event Viewer 40 ngày (`System`: Kernel-Power 41, storahci 129, volmg
 1. Chuyển **SSD ổ C sang cổng SATA của chip Intel C602**: cổng 6 Gb/s còn trống, cạnh cổng của SSD TEAM. Chuyển HDD sang cổng Intel 3 Gb/s. Sau đó chỉnh lại thứ tự boot trong BIOS. Khi không còn ổ nào trên Marvell, có thể tắt chip này trong BIOS.
 2. Nếu chưa chuyển cáp được: **tắt Intel VT-d** trong BIOS (cùng trang North Bridge Configuration với PCIe link speed), để máy về lại trạng thái trước 2026-12-09. WSL2 và Docker chỉ cần VT-x, không cần VT-d.
 3. Thay cáp SATA của ổ C. Xem SMART bằng CrystalDiskInfo (cần quyền admin): chú ý "UDMA CRC Error Count" (lỗi cáp) và "Reallocated Sectors".
-4. Không cho HDD tự ngủ: `powercfg /change disk-timeout-ac 0`.
+4. Không cho HDD tự ngủ: `powercfg /change disk-timeout-ac 0`. **Đã làm 2026-12-10 11:18** (power plan High performance: trước 1200 giây, nay 0 = không bao giờ).
 5. Để team tự chạy lại sau mỗi lần máy khởi động: thêm `scripts\start-team.bat` vào Task Scheduler (chạy khi đăng nhập).
 
 **Giới hạn đang đặt cho AI local:**
