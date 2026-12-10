@@ -99,6 +99,21 @@ Lấy từ Event Viewer 40 ngày (`System`: Kernel-Power 41, storahci 129, volmg
 - Cần theo dõi tiếp: nếu ổ C trên Intel mà vẫn sập, Windows sẽ ghi được file dump vào `C:\Windows\Minidump`, nên sẽ biết được nguyên nhân thật.
 - Đo tốc độ đọc thật, không qua cache (`FILE_FLAG_NO_BUFFERING`), lúc 12:00: ổ C khoảng **250 MB/s**, đúng trần cổng 3 Gb/s. Ổ E (cổng 1, 6 Gb/s) được 387 MB/s. Vậy ổ C vẫn đang ở cổng 3 Gb/s.
 
+**Kiểm tra lại sau lần đổi cáp thứ ba (khởi động 2026-12-10 13:44, do chủ máy khởi động lại):**
+
+| Ổ | Kết nối | Tốc độ đọc thật (không qua cache) | Đánh giá |
+|---|---|---|---|
+| C: SSD P3-256 (hệ thống) | Intel C602 cổng 0, SATA 6 Gb/s | **476 MB/s** (trước 250 MB/s ở cổng 3 Gb/s) | Đã tối ưu |
+| E: SSD TEAM T253LE | Intel cổng 1, 6 Gb/s | 419 MB/s | Tốt |
+| D: HDD WD 1TB | Intel cổng 2, 3 Gb/s | 193 MB/s | Tối đa của HDD, cổng 3 Gb/s không làm chậm |
+| F: NVMe Kingston NV2 (AI) | Cổng PCIe 2a của CPU2, **Gen2 ×4** (ổ hỗ trợ Gen4, khe chạy được Gen3) | 1.486 MB/s | Chạy được khoảng gấp đôi nếu đặt khe đó Gen3 trong BIOS |
+
+- TRIM đang bật. Các phân vùng căn lề 4K, NTFS. AHCI, driver Intel. Ổ cứng không tự tắt. ASPM tắt (power plan High performance). Lịch Optimize Drives đang bật.
+- Chip Marvell không còn ổ nào, có thể tắt trong BIOS.
+- Từ 11:51 không còn lần sập (Kernel-Power 41) hay reset SATA nào.
+- Pagefile do chủ máy đổi lúc 13:43: `C:\pagefile.sys` 4–8 GB, không còn để Windows tự quản lý. Đủ cho file dump nhỏ.
+- F: chậm chỉ ảnh hưởng lúc nạp model, khoảng 10 giây thay vì 5. Khi chạy, model đã nằm trong RAM và VRAM.
+
 ## Ổ đĩa: C cho Windows, F chỉ cho AI local
 Quy định của chủ máy: **C: dành cho Windows và phần mềm chính, F: (NVMe) chỉ dùng cho AI local.**
 
