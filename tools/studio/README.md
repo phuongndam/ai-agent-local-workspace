@@ -10,13 +10,19 @@ GPU đã dành cho model chính (llama), nên xưởng chỉ dùng CPU. Video 15
 ## Cài đặt (đã cài, chạy lại khi chuyển máy)
 `powershell -ExecutionPolicy Bypass -File F:\AI-local-workspace\tools\studio\setup.ps1`
 
+## Template có sẵn (`templates\`)
+| Template | Dùng cho | Ghi chú |
+|---|---|---|
+| `reel-threejs` | Cảnh 3D, đồ hoạ minh hoạ, mô phỏng, trình chiếu ý tưởng | Sửa `SCRIPT` hoặc viết lại phần three.js |
+| `slideshow` | Video công thức / hướng dẫn từng bước từ ảnh tĩnh (ví dụ ảnh AI tạo bằng `cms op=media.generate`) | Zoom chậm (Ken Burns), nhãn STEP, chữ, CTA. Tải ảnh về cạnh `index.html` (`curl -o slide1.jpg <url ảnh của media>`), mỗi ảnh một bước. 18 giây render khoảng 4 phút |
+
 ## Làm một video: 5 bước
 Thư mục của mỗi video: `F:\AI-local-workspace\projects\social-growth\video\<yyyy-mm-dd>-<ten-ngan>\`. Lệnh dưới đây chạy trong Git Bash.
 ```bash
 S=/f/AI-local-workspace/tools/studio
 PY=$S/audio/.venv/Scripts/python.exe
 V=/f/AI-local-workspace/projects/social-growth/video/2026-12-12-ten-video
-mkdir -p "$V" && cp -r $S/templates/reel-threejs/* "$V/"
+mkdir -p "$V" && cp -r $S/templates/reel-threejs/* "$V/"   # hoặc templates/slideshow cho video từ ảnh
 ```
 1. **Kịch bản:** sửa khối `SCRIPT` trong `$V/index.html`: `title` (hook 2–3 giây đầu), `captions` (chữ hiện trên video, khớp lời đọc), `cta`, `duration`, `palette`. Muốn cảnh khác thì viết lại phần three.js, nhưng giữ **hợp đồng** bên dưới.
 2. **Giọng đọc:** viết `$V/vo.txt` (tiếng Anh, mỗi câu một dòng), rồi:

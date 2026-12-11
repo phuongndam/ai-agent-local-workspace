@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio slideshow reel (images + Ken Burns + captions)</title>
+<!-- Reel from still images (e.g. AI images from the CMS: media.generate, then download the URL next to this file).
+     Copy this folder, put the images here, edit SCRIPT, render with:
+     node F:\AI-local-workspace\tools\studio\render.mjs index.html --out reel.mp4 --voice vo.wav --music bed.wav
+     Everything depends only on t (STUDIO.seek). -->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #111; font-family: "Segoe UI", Arial, sans-serif; }
+  .slide { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+  .slide img { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; object-fit: cover; transform-origin: center; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 62%, rgba(0,0,0,.6) 100%); }
+  .layer { position: absolute; left: 70px; right: 70px; color: #fff; text-align: center; opacity: 0; text-shadow: 0 4px 24px rgba(0,0,0,.8); }
+  #title { top: 270px; font-size: 88px; font-weight: 800; line-height: 1.05; }
+  #title small { display: block; margin-top: 22px; font-size: 40px; font-weight: 600; color: #ffd9a0; letter-spacing: 1px; }
+  #step { top: 270px; font-size: 44px; font-weight: 700; color: #ffd9a0; letter-spacing: 3px; }
+  #caption { bottom: 380px; font-size: 60px; font-weight: 750; line-height: 1.2; }
+  #caption span { background: rgba(0,0,0,.5); padding: 10px 24px; border-radius: 18px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #cta { top: 820px; font-size: 80px; font-weight: 800; }
+  #cta small { display: block; margin-top: 28px; font-size: 46px; font-weight: 600; color: #ffd9a0; }
+</style>
+</head>
+<body>
+<div id="slides"></div>
+<div class="shade"></div>
+<div id="title" class="layer"></div>
+<div id="step" class="layer"></div>
+<div id="caption" class="layer"><span></span></div>
+<div id="cta" class="layer"></div>
+<script>
+// ---- Edit this (times in seconds). Images: files next to index.html, or full https URLs. ---------------
+const SCRIPT = {
+  duration: 18,
+  title: { text: 'Iced Brown Sugar<br>Oat Latte', sub: '3 STEPS · 2 MINUTES', from: 0, to: 2.6 },
+  slides: [   // each slide: image, time, Ken Burns zoom (from -> to) and drift (px), optional step label + caption
+    { src: 'slide1.jpg', from: 0,    to: 4.6,  zoom: [1.15, 1.0],  drift: [0, -40] },
+    { src: 'slide2.jpg', from: 4.2,  to: 8.8,  zoom: [1.0, 1.12],  drift: [-30, 0], step: 'STEP 1', caption: 'Shake brown sugar syrup with espresso' },
+    { src: 'slide3.jpg', from: 8.4,  to: 13.0, zoom: [1.12, 1.0],  drift: [30, 20], step: 'STEP 2', caption: 'Pour over ice, then oat milk' },
+    { src: 'slide4.jpg', from: 12.6, to: 18,   zoom: [1.0, 1.15],  drift: [0, 30],  step: 'STEP 3', caption: 'Stir, sip, repeat' },
+  ],
+  cta: { text: 'Save this recipe', sub: 'Follow for a new drink every day', from: 15.4, to: 18 },
+};
+// ---------------------------------------------------------------------------------------------------------
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const fade = (t, from, to, d = 0.4) => Math.min(ease((t - from) / d), ease((to - t) / d));
+const $ = id => document.getElementById(id);
+const box = $('slides');
+const els = SCRIPT.slides.map(s => { const d = document.createElement('div'); d.className = 'slide';
+  const img = new Image(); img.src = s.src; d.appendChild(img); box.appendChild(d); return { s, d, img }; });
+$('title').innerHTML = `${SCRIPT.title.text}<small>${SCRIPT.title.sub}</small>`;
+$('cta').innerHTML = `${SCRIPT.cta.text}<small>${SCRIPT.cta.sub}</small>`;
+
+function seek(t) {
+  for (const { s, d, img } of els) {
+    const first = s === SCRIPT.slides[0], last = s === SCRIPT.slides[SCRIPT.slides.length - 1];
+    d.style.opacity = Math.min(first ? 1 : ease((t - s.from) / 0.4), last ? 1 : ease((s.to - t) / 0.4));
+    const p = Math.min(1, Math.max(0, (t - s.from) / (s.to - s.from)));
+    const z = s.zoom[0] + (s.zoom[1] - s.zoom[0]) * p;
+    img.style.transform = `translate(-50%, -50%) translate(${s.drift[0] * p}px, ${s.drift[1] * p}px) scale(${z})`;
+  }
+  $('title').style.opacity = fade(t, SCRIPT.title.from, SCRIPT.title.to);
+  const cur = SCRIPT.slides.find(s => s.caption && t >= s.from + 0.3 && t <= s.to - 0.2);
+  $('caption').style.opacity = cur ? fade(t, cur.from + 0.3, cur.to - 0.2, 0.3) : 0;
+  $('step').style.opacity = cur && cur.step ? fade(t, cur.from + 0.3, cur.to - 0.2, 0.3) : 0;
+  if (cur) { $('caption').firstChild.textContent = cur.caption; $('step').textContent = cur.step || ''; }
+  $('cta').style.opacity = fade(t, SCRIPT.cta.from, SCRIPT.cta.to + 1);
+}
+
+const ready = Promise.all(els.map(e => e.img.decode().catch(() => { throw new Error('image failed to load: ' + e.s.src); })))
+  .then(() => document.fonts.ready);
+window.STUDIO = { width: 1080, height: 1920, fps: 30, duration: SCRIPT.duration, ready, seek };
+seek(0);
+if (!navigator.webdriver) { const t0 = performance.now(); const loop = () => { seek(((performance.now() - t0) / 1000) % SCRIPT.duration); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>
