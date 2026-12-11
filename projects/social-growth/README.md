@@ -49,7 +49,7 @@ Tiêu tiền (quảng cáo, gói trả phí). Thêm kênh / nền tảng / tài 
 | `DUYET.md` | ai-lead | Tin duyệt PLANNING của chủ máy (nguyên văn) |
 
 ## Công cụ
-- Social CMS (MCP `social-cms`): `posts.write` (CMS tự viết caption + ảnh Nano Banana, lên lịch), `media.generate`, `insights.*`, `publish.check`. Ghi chú: `projects\social-cms-scheduler\README.md`.
+- Social CMS (MCP `social-cms`): `posts.write` (CMS tự viết caption + ảnh Nano Banana, lên lịch), `media.generate`, `media.upload` + `media.finish` (đưa video / ảnh từ máy lên), `posts.create`, `publish.check`, `publish.schedule`, `insights.*`. Ghi chú: `projects\social-cms-scheduler\README.md`.
 - Xưởng video (HTML / three.js ra MP4, giọng đọc và nhạc bằng model local): `F:\AI-local-workspace\tools\studio\README.md`.
 - Tool mới: ai-coder tự viết trong `F:\AI-local-workspace\tools\` khi cần, ghi cách dùng vào README của tool.
 
