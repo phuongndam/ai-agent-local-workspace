@@ -16,6 +16,14 @@ GPU đã dành cho model chính (llama), nên xưởng chỉ dùng CPU. Video 15
 | `reel-threejs` | Cảnh 3D, đồ hoạ minh hoạ, mô phỏng, trình chiếu ý tưởng | Sửa `SCRIPT` hoặc viết lại phần three.js |
 | `slideshow` | Video công thức / hướng dẫn từng bước từ ảnh tĩnh (ví dụ ảnh AI tạo bằng `cms op=media.generate`) | Zoom chậm (Ken Burns), nhãn STEP, chữ, CTA. Tải ảnh về cạnh `index.html` (`curl -o slide1.jpg <url ảnh của media>`), mỗi ảnh một bước. 18 giây render khoảng 4 phút |
 
+### Chọn cách làm theo brief
+Team không quay được video thật. Brief viết "quay cận tay", "rót latte art", "time-lapse" thì làm bằng **ảnh AI + template `slideshow`**:
+1. Mỗi bước một ảnh, 3–5 ảnh: `cms op=media.generate args={"prompt":"<mô tả cảnh, close-up, photorealistic, no text>","ratio":"9:16","name":"<ten>-1"}`. Lệnh trả mã `M…`. `cms op=media.get` lấy URL, rồi `curl -o slide1.jpg <url>` vào thư mục video.
+2. Giữ cùng phong cách giữa các ảnh: cùng ly, cùng ánh sáng, cùng góc máy. Ghi rõ trong mỗi prompt, ví dụ "same tall clear glass, warm morning light, dark wood counter, top-down 45° close-up".
+3. Chữ trên video (bước, mẹo) do template vẽ. Ảnh **không** chứa chữ.
+
+Brief dạng giải thích, so sánh, số liệu, mô phỏng thì dùng `reel-threejs` (đồ hoạ), có thể kèm ảnh AI làm nền. Hài / skit chưa có công cụ phù hợp: làm dạng trình chiếu ảnh AI kèm chữ thoại, hoặc báo ai-lead đổi sang bài khác.
+
 ## Làm một video: 5 bước
 Thư mục của mỗi video: `F:\AI-local-workspace\projects\social-growth\video\<yyyy-mm-dd>-<ten-ngan>\`. Lệnh dưới đây chạy trong Git Bash.
 ```bash
