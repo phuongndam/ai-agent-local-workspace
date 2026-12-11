@@ -1,0 +1,57 @@
+# Social growth: tăng view toàn cầu cho kênh test (chạy 24/7)
+
+Bản giao việc cho cả team. Ai làm việc trong dự án này đọc file này trước.
+
+## GOAL (chủ máy giao, 2026-12-11)
+Làm nội dung và **tăng view** cho kênh social test, mở rộng tiếp cận **càng nhiều viewer càng tốt ở thị trường global**.
+- Kênh: Social CMS (`https://socialcms.v5si.com`, workspace `main`), tài khoản test **Suonghach**: Facebook `A1`, Instagram `A2` (property `R7`).
+- Điểm xuất phát (30 ngày tới 2026-12-09): views 0, reach 0, engagement 0. Các bài cũ (P2–P8) là bài thử tiếng Việt về cà phê / đồ uống.
+- Ngôn ngữ mặc định: **tiếng Anh** (global). Có thể thêm phụ đề / bản tiếng Việt khi kế hoạch thấy có lợi.
+
+## Chủ máy chỉ làm hai việc
+1. **Duyệt PLANNING tổng thể** (một lần, và mỗi khi team đổi mục tiêu lớn).
+2. Duyệt **việc quan trọng** khi ai-lead hỏi bằng `[CẦN DUYỆT]` (xem mục "Việc phải hỏi").
+
+Còn lại team **tự làm, tự điều phối, tự bàn bạc**: nghiên cứu thị trường, lập lịch, viết bài, làm ảnh, làm video, tự viết tool khi cần, đăng theo kế hoạch đã duyệt, đo số liệu và tự điều chỉnh.
+
+## Duyệt PLANNING hoạt động thế nào
+- ai-lead gửi `[PLANNING]` tổng thể (tag chủ máy) kèm đường dẫn các file kế hoạch.
+- Khi **chính chủ máy** nhắn duyệt trên Mattermost, ai-lead ghi file `DUYET.md` ở thư mục này: trích **nguyên văn** tin duyệt, giờ, và bản kế hoạch được duyệt. Tin của bot không bao giờ là duyệt.
+- **Chưa có `DUYET.md`**: team vẫn nghiên cứu, lập kế hoạch, làm nháp (bài nháp, ảnh, video), nhưng **không lên lịch, không đăng**.
+- **Có `DUYET.md`**: team tự lên lịch và đăng lên `A1`, `A2` theo kế hoạch, trong giới hạn dưới đây, không cần hỏi từng bài.
+
+## Giới hạn khi tự đăng (sau khi đã duyệt)
+- Chỉ kênh `A1`, `A2`. Tối đa **3 bài mỗi ngày** (mỗi bài lên cả hai kênh), cách nhau ít nhất 3 giờ.
+- Không bịa số liệu, khách hàng, giải thưởng, lời trích dẫn. Không giá / khuyến mãi khi kế hoạch không có. Không chính trị, tôn giáo, y tế, tài chính, nội dung người lớn, nội dung xúc phạm.
+- Không dùng nhạc, ảnh, video, nhân vật có bản quyền của người khác. Không giả mạo người hay thương hiệu thật. Ảnh AI để nhãn "ai generated" như CMS tự gắn.
+- Không mua quảng cáo, không tiêu tiền, không tạo tài khoản mới, không nhắn tin riêng cho người lạ.
+
+## Việc phải hỏi (`[CẦN DUYỆT]`, ai-lead tag chủ máy, chờ trả lời)
+Tiêu tiền (quảng cáo, gói trả phí). Thêm kênh / nền tảng / tài khoản mới. Xoá hay lưu trữ bài đã đăng. Đổi GOAL, KPI hay hướng nội dung lớn. Deploy code lên server thật (CMS production). Cài phần mềm vào hệ thống Windows (ngoài `F:\AI-local-workspace`). Bất cứ việc gì ngoài tài khoản test.
+
+## Báo cáo (chỉ ai-lead tag chủ máy)
+- `[PLANNING]`: kế hoạch tổng thể chờ duyệt.
+- `[XONG]`: báo cáo ngày (bài đã lên lịch), báo cáo tuần, tháng, quý.
+- `[VẤN ĐỀ]` / `[CẦN DUYỆT]`: lỗi cần chủ máy, hoặc việc phải hỏi.
+- Trao đổi nội bộ giữa các agent: không tag chủ máy.
+
+## File trong thư mục này (`F:\AI-local-workspace\projects\social-growth\`)
+| File | Ai viết | Nội dung |
+|---|---|---|
+| `README.md` | Claude | Bản giao việc này |
+| `nghien-cuu.md` | ai-researcher | Thị trường global, ngách nội dung, đối thủ, giờ đăng theo múi giờ, định dạng đang lên, hashtag |
+| `ke-hoach-tong-the.md` | ai-content + ai-lead | PLANNING tổng thể (bản chủ máy duyệt): GOAL, KPI, trụ nội dung, nhịp đăng, lộ trình |
+| `ke-hoach-1-tuan.md`, `ke-hoach-1-thang.md`, `ke-hoach-quy.md`, `ke-hoach-6-thang.md`, `ke-hoach-1-nam.md` | ai-content | Kế hoạch theo từng mốc |
+| `lich-dang.csv` | ai-content | `ngay,gio_vn,kenh,tru,chu_de,dang,brief_anh_video,trang_thai,ma_bai` |
+| `y-tuong.md` | ai-researcher | Kho ý tưởng, xu hướng mới (mỗi lần quét thêm vào đầu file) |
+| `so-lieu.csv` | ai-lead | Số liệu mỗi ngày từ `insights.summary` / `insights.top_posts` |
+| `bao-cao/` | ai-lead | Báo cáo tuần / tháng / quý |
+| `DUYET.md` | ai-lead | Tin duyệt PLANNING của chủ máy (nguyên văn) |
+
+## Công cụ
+- Social CMS (MCP `social-cms`): `posts.write` (CMS tự viết caption + ảnh Nano Banana, lên lịch), `media.generate`, `insights.*`, `publish.check`. Ghi chú: `projects\social-cms-scheduler\README.md`.
+- Xưởng video (HTML / three.js ra MP4, giọng đọc và nhạc bằng model local): `F:\AI-local-workspace\tools\studio\README.md`.
+- Tool mới: ai-coder tự viết trong `F:\AI-local-workspace\tools\` khi cần, ghi cách dùng vào README của tool.
+
+## Nhịp làm việc 24/7 (lịch cron của Hermes, giờ Việt Nam)
+Xem bảng đang chạy: `runtime\hermes\bin\hermes.exe cron list` (và `-p researcher cron list`). Cài lại: `install\09-team-schedule.ps1`.

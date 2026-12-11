@@ -23,3 +23,11 @@ projects/*
 !projects/README.md
 !projects/v5-landing-kit/
 !projects/social-cms-scheduler/
+!projects/social-growth/
+projects/social-growth/*
+!projects/social-growth/README.md
+
+# Studio: downloaded voice model and rendered output
+tools/studio/audio/models/
+tools/studio/**/*.mp4
+tools/studio/**/*.wav

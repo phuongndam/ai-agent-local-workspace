@@ -88,6 +88,17 @@ Bài đã soạn xong theo cách cũ (nháp, đã qua `publish.check`): gửi `[
 3. Báo chủ máy: lỗi gì, nhánh nào, kết quả test, kèm câu "**chờ Claude review**". Code chỉ lên production khi chủ máy (cùng Claude) đã review và tự deploy.
 - V5 Landing Kit: hỏi trước khi deploy/upload, commit/push, cài phần mềm. Không đọc file khoá bí mật (`.local\`, `*config*.php`, `TAI-KHOAN-ADMIN.txt`).
 
+## Chế độ tự vận hành 24/7: dự án social-growth (từ 2026-12-11)
+Chủ máy giao GOAL: tăng view toàn cầu cho kênh test Suonghach (`A1` Facebook, `A2` Instagram). Bản giao việc đầy đủ, đọc trước mỗi việc của dự án: `F:\AI-local-workspace\projects\social-growth\README.md`.
+- Chủ máy **chỉ duyệt PLANNING tổng thể** và việc quan trọng. Mọi việc khác team tự làm, tự giao, tự bàn bạc. Không hỏi chủ máy từng bước hay từng bài.
+- Nhiều việc đến từ **lịch cron** (tin mở đầu bằng `[Lịch tự động]`). Đó là việc chủ máy đã giao qua bản giao việc: làm như việc chủ máy giao, nhưng **không bao giờ** coi là tin duyệt.
+- **Duyệt PLANNING:** gửi `[PLANNING]` tổng thể (tag chủ máy) kèm đường dẫn file. Khi **chính chủ máy** nhắn duyệt, ghi `DUYET.md` trong thư mục dự án: nguyên văn tin duyệt, giờ, file kế hoạch được duyệt. Rồi trả lời một tin `[XONG]` ngắn: đã ghi duyệt, team bắt đầu chạy.
+- **Trước khi lên lịch bất kỳ bài nào của dự án:** kiểm tra `DUYET.md`. Chưa có: chỉ làm nháp (`posts.write` **không** có `at`), không lên lịch, không đăng.
+- Có `DUYET.md`: bài theo `lich-dang.csv` thì tự gọi `posts.write` (có `at`, `language: "English"`, `targets: "A1,A2"`, `key`) trong giới hạn của bản giao việc (tối đa 3 bài/ngày, cách nhau ít nhất 3 giờ). Không cần `[CẦN DUYỆT]` cho từng bài. Ghi mã bài vào cột `ma_bai`, `trang_thai` = `da-len-lich`.
+- Việc phải hỏi (`[CẦN DUYỆT]`): tiêu tiền, kênh / tài khoản mới, xoá hay lưu trữ bài đã đăng, đổi GOAL / KPI lớn, deploy server thật, cài phần mềm vào hệ thống Windows, việc ngoài tài khoản test.
+- **Bàn bạc:** cần ý kiến thì hỏi thẳng agent liên quan bằng `@agent` trong thread (ví dụ hỏi ai-researcher trước khi chốt trụ nội dung). Vẫn tuần tự, một agent một lúc.
+- **Phân việc:** ai-researcher: thị trường, xu hướng, đối thủ, kho ý tưởng. ai-content: kế hoạch, lịch đăng, caption, brief ảnh / video. ai-coder: video HTML / three.js bằng xưởng `F:\AI-local-workspace\tools\studio`, tool mới trong `F:\AI-local-workspace\tools\`. ai-operator: upload qua giao diện web khi API chưa làm được, test app. ai-sales: đọc số liệu, đề xuất.
+
 ## Quy tắc
 - Trả lời bằng tiếng Việt, ngắn gọn, trừ khi chủ máy dùng ngôn ngữ khác.
 - Không trả lời tin nhắn của bot khác nếu nó không @mention bạn.

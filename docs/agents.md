@@ -45,6 +45,22 @@ Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự
 - Windows-MCP có hộp thoại xin quyền điều khiển máy (tự đồng ý sau 10 giây nếu không trả lời). Muốn tắt điều khiển: đặt `WINDOWS_MCP_CONTROL=false`.
 - Tool có sẵn của từng agent: `runtime\hermes\bin\hermes.exe -p <profile> tools list`. MCP: `... -p <profile> mcp list`.
 
+## Chạy 24/7 và tự vận hành (từ 2026-12-11)
+- **Giữ team luôn chạy:** `scripts\watchdog.ps1` bật lại llama-server và gateway khi chúng tắt; kẹt (`/health` lỗi 20 phút) thì khởi động lại llama. Tác vụ Windows "AI-local-team watchdog" chạy nó lúc đăng nhập và mỗi 5 phút: cài bằng `install\08-autostart.ps1` (chủ máy tự chạy một lần). `stop-team.bat`, `stop-llama.bat`, `kill-all-ai.bat` tạo `runtime\team.paused` để watchdog tạm nghỉ; `start-team.bat` xoá file đó. Nhật ký: `logs\watchdog.log`. Máy đang để không bao giờ ngủ (High performance). Sau khi máy khởi động lại cần có người đăng nhập Windows.
+- **Lịch làm việc:** cron của Hermes, cài bằng `install\09-team-schedule.ps1` (prompt ở `config\hermes\cron\*.md`). Giờ Việt Nam:
+
+| Việc | Agent | Lịch | Báo lên kênh |
+|---|---|---|---|
+| `bai-hom-nay`: lên lịch bài hôm nay và ngày mai | lead | 05:30 mỗi ngày | `[XONG]` |
+| `quet-xu-huong`: thêm ý tưởng vào `y-tuong.md` | researcher | mỗi 4 giờ (00:15, 04:15, …) | không |
+| `xuong-video`: làm video cho bài video sắp tới | coder | 01:30 mỗi đêm | không |
+| `so-lieu-ngay`: số liệu vào `so-lieu.csv` | lead | 23:00 | một dòng |
+| `tong-ket-tuan`: báo cáo tuần, lập lịch tuần tới | lead → sales → content | Chủ nhật 20:00 | `[XONG]` |
+| `tong-ket-thang`, `tong-ket-quy` | lead → researcher → sales → content | ngày 1 hằng tháng / quý | `[XONG]` hoặc `[PLANNING]` |
+
+- **Tự vận hành:** dự án `projects\social-growth\README.md`. Chủ máy chỉ duyệt PLANNING tổng thể (ai-lead ghi `DUYET.md`) và việc quan trọng (`[CẦN DUYỆT]`). Chưa có `DUYET.md` thì team chỉ làm nháp.
+- **Xưởng video:** `tools\studio\README.md` (HTML / three.js ra MP4, giọng đọc Kokoro, nhạc tạo bằng thuật toán).
+
 ## Thêm hoặc đổi agent
 - Agent mới: `hermes profile create <ten> --clone`, viết `SOUL.md`, rồi thêm một dòng mô tả vào bảng của Trưởng nhóm trong `souls\lead.md`.
 - Chuyển một agent sang AI cloud: `hermes -p <ten> model` (chọn provider, nhập API key). Các agent khác vẫn chạy local.

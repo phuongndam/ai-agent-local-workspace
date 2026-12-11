@@ -1,0 +1,3 @@
+[Lịch tự động] Số liệu ngày của dự án social-growth. Đọc F:\AI-local-workspace\projects\social-growth\README.md.
+Gọi cms op=overview.get, insights.summary, insights.top_posts. Thêm một dòng vào F:\AI-local-workspace\projects\social-growth\so-lieu.csv (tạo file với dòng tiêu đề nếu chưa có): ngay,views,reach,engagements,da_dang_7_ngay,bai_tot_nhat,ghi_chu. Cập nhật cột trang_thai trong lich-dang.csv cho bài đã đăng hoặc lỗi.
+Trả lời (đăng lên kênh) **một dòng**, không tag chủ máy: số liệu hôm nay so với hôm qua. Có bài failed hoặc kênh lỗi thì thay bằng tin [VẤN ĐỀ] kèm dòng lỗi nguyên văn.

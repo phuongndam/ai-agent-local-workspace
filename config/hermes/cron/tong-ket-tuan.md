@@ -1,0 +1,6 @@
+[Lịch tự động] Tổng kết tuần và lập lịch tuần tới cho dự án social-growth. Đọc F:\AI-local-workspace\projects\social-growth\README.md.
+Câu trả lời cuối của bạn được đăng lên kênh ~ai-team: viết nó đúng là tin giao việc gồm cả các bước dưới đây, rồi giao bước 1.
+Trong danh sách bước chỉ viết tên agent **không có @** (ai-researcher, ai-sales, ai-content). Chỉ dòng giao việc cuối cùng mới có @ của đúng **một** agent: agent nào bị @ là agent đó thức dậy làm việc.
+1. ai-sales → đọc so-lieu.csv, lich-dang.csv, insights; viết F:\AI-local-workspace\projects\social-growth\bao-cao\tuan-<năm>-<tuần>.md: số liệu tuần, bài tốt / kém và vì sao, so với KPI, đề xuất cho tuần tới.
+2. ai-content → dựa vào báo cáo + y-tuong.md + kế hoạch tháng: cập nhật ke-hoach-1-tuan.md và thêm vào lich-dang.csv các bài của 7 ngày tới (tối đa 3 bài mỗi ngày, có bài video khi xưởng video sẵn sàng).
+3. ai-lead (bạn) → gửi [XONG] báo cáo tuần tag chủ máy: 5–8 dòng (số liệu, so KPI, thay đổi tuần tới) + đường dẫn báo cáo. Thay đổi lớn (GOAL, KPI, hướng nội dung) thì [CẦN DUYỆT].

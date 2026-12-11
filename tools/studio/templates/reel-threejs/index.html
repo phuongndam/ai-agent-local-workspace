@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio reel template (three.js)</title>
+<!-- Copy this folder, edit SCRIPT below, render with:
+     node F:\AI-local-workspace\tools\studio\render.mjs index.html --out reel.mp4 --voice vo.wav --music bed.wav
+     Everything must depend only on the time t given to STUDIO.seek(t): no Date.now(), no requestAnimationFrame timing. -->
+<script type="importmap">{ "imports": { "three": "/_studio/three/build/three.module.js", "three/addons/": "/_studio/three/examples/jsm/" } }</script>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #05060f; font-family: "Segoe UI", Arial, sans-serif; }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; left: 80px; right: 80px; color: #fff; text-align: center; opacity: 0; }
+  #title { top: 300px; font-size: 92px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+  #title small { display: block; font-size: 40px; font-weight: 500; margin-top: 28px; color: #9fe8ff; letter-spacing: 2px; }
+  #caption { bottom: 360px; font-size: 58px; font-weight: 700; line-height: 1.2; }
+  #caption span { background: rgba(0,0,0,.55); padding: 10px 22px; border-radius: 18px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #cta { top: 760px; font-size: 76px; font-weight: 800; text-shadow: 0 4px 30px rgba(0,0,0,.85), 0 0 4px rgba(0,0,0,.9); }
+  #cta small { display: block; margin-top: 30px; font-size: 44px; font-weight: 500; color: #ffd27a; }
+</style>
+</head>
+<body>
+<div id="title" class="layer"></div>
+<div id="caption" class="layer"><span></span></div>
+<div id="cta" class="layer"></div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---- Edit this: the story of the reel (times in seconds) ---------------------------------------------
+const SCRIPT = {
+  duration: 15,
+  title:   { text: 'Your hook in<br>five words', sub: 'SUBTITLE / SERIES NAME', from: 0.3, to: 3.2 },
+  captions: [                                   // burned-in captions: most people watch without sound
+    { from: 3.4, to: 6.6,  text: 'First idea, short and clear.' },
+    { from: 6.8, to: 10.0, text: 'Second idea that pays off the hook.' },
+    { from: 10.2, to: 12.2, text: 'One surprising detail.' },
+  ],
+  cta:     { text: 'Follow for more', sub: 'Save this for later', from: 12.4, to: 15 },
+  palette: { a: 0x35d0ff, b: 0xff4fd8, bg: 0x05060f },
+};
+// -------------------------------------------------------------------------------------------------------
+
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(SCRIPT.palette.bg);
+scene.fog = new THREE.FogExp2(SCRIPT.palette.bg, 0.035);
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 200);
+
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(3, 1),
+  new THREE.MeshStandardMaterial({ color: SCRIPT.palette.a, metalness: 0.3, roughness: 0.25, flatShading: true }));
+const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(3.6, 1)),
+  new THREE.LineBasicMaterial({ color: SCRIPT.palette.b, transparent: true, opacity: 0.8 }));
+scene.add(core, wire);
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const key = new THREE.PointLight(SCRIPT.palette.b, 60, 50); key.position.set(6, 6, 8); scene.add(key);
+const rim = new THREE.PointLight(SCRIPT.palette.a, 60, 50); rim.position.set(-6, -4, 6); scene.add(rim);
+
+// particles with fixed pseudo-random positions (seeded), so every render is identical
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const N = 1800, pos = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) { const r = 6 + rnd() * 30, th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1);
+  pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], i * 3); }
+const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const stars = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.8 }));
+scene.add(stars);
+
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const fade = (t, from, to, d = 0.35) => Math.min(ease((t - from) / d), ease((to - t) / d));
+const $ = id => document.getElementById(id);
+$('title').innerHTML = `${SCRIPT.title.text}<small>${SCRIPT.title.sub}</small>`;
+$('cta').innerHTML = `${SCRIPT.cta.text}<small>${SCRIPT.cta.sub}</small>`;
+
+function seek(t) {
+  const p = t / SCRIPT.duration;
+  camera.position.set(Math.sin(p * Math.PI * 0.8) * 4, 1.5 - p * 3, 16 - ease(p * 1.4) * 6);
+  camera.lookAt(0, 0, 0);
+  core.rotation.set(t * 0.35, t * 0.5, 0);
+  wire.rotation.set(-t * 0.2, t * 0.25, t * 0.1);
+  const pulse = 1 + 0.06 * Math.sin(t * 4);
+  core.scale.setScalar(pulse); wire.scale.setScalar(1 + 0.1 * ease((t - 10) / 2));
+  stars.rotation.y = t * 0.03;
+  renderer.render(scene, camera);
+
+  $('title').style.opacity = fade(t, SCRIPT.title.from, SCRIPT.title.to);
+  $('title').style.transform = `translateY(${(1 - ease((t - SCRIPT.title.from) / 0.6)) * 40}px)`;
+  const c = SCRIPT.captions.find(c => t >= c.from - 0.3 && t <= c.to + 0.3);
+  $('caption').style.opacity = c ? fade(t, c.from, c.to, 0.25) : 0;
+  if (c) $('caption').firstChild.textContent = c.text;
+  $('cta').style.opacity = fade(t, SCRIPT.cta.from, SCRIPT.cta.to + 1);
+}
+
+window.STUDIO = { width: W, height: H, fps: 30, duration: SCRIPT.duration, ready: document.fonts.ready, seek };
+seek(0);
+// In a normal browser (preview with --serve), play it in real time:
+if (!navigator.webdriver) { const t0 = performance.now(); const loop = () => { seek(((performance.now() - t0) / 1000) % SCRIPT.duration); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

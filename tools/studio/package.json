@@ -1,0 +1,10 @@
+{
+  "name": "ai-team-studio",
+  "private": true,
+  "type": "module",
+  "description": "HTML / three.js -> MP4 renderer with local voice and music for the AI team",
+  "dependencies": {
+    "playwright-core": "^1.58.0",
+    "three": ">=0.170.0 <1"
+  }
+}

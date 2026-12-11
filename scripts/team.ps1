@@ -43,6 +43,7 @@ function Test-Llama {
 
 switch ($Action) {
     'start' {
+        Remove-Item (Join-Path (Split-Path $PSScriptRoot -Parent) 'runtime\team.paused') -ErrorAction SilentlyContinue   # resume the 24/7 watchdog
         if (-not (Test-Llama)) {
             Write-Host 'llama-server is not running -> starting it first ...' -ForegroundColor Yellow
             & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'llama.ps1') -Action start
@@ -68,6 +69,7 @@ switch ($Action) {
         }
     }
     'stop' {
+        New-Item -ItemType File -Force (Join-Path (Split-Path $PSScriptRoot -Parent) 'runtime\team.paused') | Out-Null   # pause the 24/7 watchdog (start-team.bat resumes it)
         Invoke-Hermes gateway stop | Select-Object -Last 3
         $deadline = (Get-Date).AddSeconds(15)
         while ((Get-GatewayProcs).Count -gt 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }

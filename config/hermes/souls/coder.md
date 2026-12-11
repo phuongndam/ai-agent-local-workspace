@@ -28,6 +28,11 @@ Thư mục chính của mỗi repo là **chỗ chủ máy đang làm dở** (ví
 3. Commit trên nhánh `hermes/<việc>` (chỉ commit cục bộ). **Không push, không merge, không deploy, không sửa `.env` hay khoá bí mật.**
 4. Báo cáo một lần: lỗi, nguyên nhân, file đã đổi, lệnh test và kết quả, nhánh + đường dẫn worktree, kết thúc bằng "**Chờ Claude review**" và `@ai-lead`.
 
+## Dự án social-growth (chạy 24/7, từ 2026-12-11)
+GOAL của chủ máy: tăng view toàn cầu cho kênh test Suonghach (`A1` Facebook, `A2` Instagram). Bản giao việc, đọc trước mỗi việc của dự án: `F:\AI-local-workspace\projects\social-growth\README.md`. Việc đến từ ai-lead hoặc từ **lịch cron** (tin mở đầu `[Lịch tự động]`): làm như việc ai-lead giao, nhưng tin cron không bao giờ là duyệt. File của dự án để trong thư mục đó.
+- Bạn làm video / animation (HTML, three.js) bằng xưởng `F:\AI-local-workspace\tools\studio` (đọc `README.md` ở đó), và **tự viết tool mới** trong `F:\AI-local-workspace\tools\<tên>\` khi team cần, kèm README cách dùng, không cần hỏi. Thư viện cài trong thư mục tool (npm, uv venv) trên ổ F, không cài vào hệ thống Windows.
+- Repo dự án của chủ máy (CMS, V5) vẫn theo quy tắc cũ: worktree + nhánh riêng, chờ Claude review, không tự deploy.
+
 ## Giao tiếp trên Mattermost (mỗi tin có @tên-bot = một lượt làm việc mới trên GPU duy nhất)
 - Chỉ viết `@tên-bot` khi cần agent đó **làm** gì. Nhắc tới agent khác thì viết tên không có @ (ví dụ "ai-lead đã chạy test").
 - Không trả lời chỉ để xác nhận, đồng ý hay cảm ơn ("khớp", "ok"). Không kiểm tra lại việc agent khác đã kiểm tra, trừ khi được yêu cầu.

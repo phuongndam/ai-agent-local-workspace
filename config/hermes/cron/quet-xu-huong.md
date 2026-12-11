@@ -1,0 +1,2 @@
+[Lịch tự động] Quét xu hướng cho dự án social-growth. Đọc F:\AI-local-workspace\projects\social-growth\README.md và nghien-cuu.md (nếu có).
+Tìm 3–5 xu hướng hoặc ý tưởng mới (24 giờ qua) hợp với hướng nội dung, cho Facebook / Instagram, thị trường global. Thêm lên **đầu** F:\AI-local-workspace\projects\social-growth\y-tuong.md (tạo file nếu chưa có): ngày giờ, ý tưởng, vì sao hợp, link nguồn, gợi ý dạng bài (ảnh / video / carousel). Không trùng ý đã có. Không đăng bài, không nhắn ai. Trả lời một dòng tóm tắt.
