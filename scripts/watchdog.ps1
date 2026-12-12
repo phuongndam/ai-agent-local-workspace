@@ -39,7 +39,7 @@ Set-Content -Path $stateFile -Value $fails -Encoding ASCII
 if ($llamaProc -and -not $llamaOk) {
     if ($fails -ge 4) {
         Write-Log "llama-server alive but /health failing for $fails checks -> restart"
-        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $llama -Action restart *>> $log
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $llama -Action restart *>&1 | Out-File -FilePath $log -Append -Encoding utf8
         Set-Content -Path $stateFile -Value 0 -Encoding ASCII
     }
     exit 0   # still loading (or just restarted): check again next round
@@ -47,6 +47,6 @@ if ($llamaProc -and -not $llamaOk) {
 
 if (-not $llamaOk -or $gateways -eq 0) {
     Write-Log ("starting team: llama {0}, gateway processes {1}" -f $(if ($llamaOk) { 'ok' } else { 'down' }), $gateways)
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $team -Action start *>> $log
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $team -Action start *>&1 | Out-File -FilePath $log -Append -Encoding utf8   # *>> would write UTF-16 into this UTF-8 log
     Write-Log ("after start: llama {0}, gateway processes {1}" -f $(if (Test-Llama) { 'ok' } else { 'down' }), (Get-GatewayCount))
 }
