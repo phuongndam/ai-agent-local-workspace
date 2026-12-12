@@ -51,14 +51,16 @@ Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự
 
 | Việc | Agent | Lịch | Báo lên kênh |
 |---|---|---|---|
-| `bai-hom-nay`: lên lịch bài hôm nay và ngày mai | lead | 05:30 mỗi ngày | `[XONG]` |
+| `bai-hom-nay`: lên lịch bài hôm nay và ngày mai; ngày trống thì thêm bài ảnh, Reel chưa có video thì đổi sang ảnh | lead | 05:30 mỗi ngày | `[XONG]` |
+| `giu-nhip-ngay`: hôm nay chưa có bài nào thì làm bài ảnh bù | lead | 15:00 mỗi ngày | chỉ khi phải làm bài bù |
 | `quet-xu-huong`: thêm ý tưởng vào `y-tuong.md` | researcher | mỗi 4 giờ (00:15, 04:15, …) | không |
-| `xuong-video`: làm video cho bài video sắp tới | coder | 01:30 mỗi đêm | không |
+| `xuong-video`: làm video (tối đa 2) cho bài Reel trong 3 ngày tới | coder | 01:30 mỗi đêm | không |
 | `so-lieu-ngay`: số liệu vào `so-lieu.csv` | lead | 23:00 | một dòng |
 | `tong-ket-tuan`: báo cáo tuần, lập lịch tuần tới | lead → sales → content | Chủ nhật 20:00 | `[XONG]` |
 | `tong-ket-thang`, `tong-ket-quy` | lead → researcher → sales → content | ngày 1 hằng tháng / quý | `[XONG]` hoặc `[PLANNING]` |
 
-- **Tự vận hành:** dự án `projects\social-growth\README.md`. Chủ máy chỉ duyệt PLANNING tổng thể (ai-lead ghi `DUYET.md`) và việc quan trọng (`[CẦN DUYỆT]`). Chưa có `DUYET.md` thì team chỉ làm nháp.
+- **Tự vận hành:** dự án `projects\social-growth\README.md`. Chủ máy chỉ duyệt PLANNING tổng thể (ai-lead ghi `DUYET.md`) và việc quan trọng (`[CẦN DUYỆT]`). Chưa có `DUYET.md` thì team chỉ làm nháp. Từ 2026-12-13: mỗi ngày ít nhất 1 bài, cả 7 ngày (chủ máy yêu cầu).
+- **Cài lại một vài việc:** `install\09-team-schedule.ps1 -Only bai-hom-nay,giu-nhip-ngay`. Xoá một việc sẽ huỷ lượt đang chạy của việc đó, nên chỉ cài lại đúng việc đã sửa. Chạy ngay một việc: `hermes cron run <id>`. Lệnh này chạy việc ngay trong cửa sổ gõ lệnh và chờ đến khi xong.
 - **Xưởng video:** `tools\studio\README.md` (HTML / three.js ra MP4, giọng đọc Kokoro, nhạc tạo bằng thuật toán).
 
 ## Thêm hoặc đổi agent

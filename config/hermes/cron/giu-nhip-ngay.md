@@ -1,0 +1,5 @@
+[Lịch tự động] Kiểm tra giữa ngày của dự án social-growth: chủ máy yêu cầu ngày nào cũng có ít nhất 1 bài. Đọc F:\AI-local-workspace\projects\social-growth\README.md. Lấy giờ hiện tại bằng cms op=overview.get.
+- Chưa có F:\AI-local-workspace\projects\social-growth\DUYET.md: trả lời đúng [SILENT] và không làm gì.
+- Trong lich-dang.csv, hôm nay đã có ít nhất một bài có ma_bai và trang_thai là da-len-lich hoặc da-dang: trả lời đúng [SILENT] (không thêm chữ nào khác).
+- Chưa có: làm ngay một bài ảnh cho hôm nay. Bài Reel của hôm nay chưa có video thì đổi sang "Carousel 2 anh 4:5 (thay Reel)" cùng chủ đề; hôm nay chưa có dòng nào thì thêm một dòng mới từ y-tuong.md (trụ A hoặc B, ý tưởng chưa dùng). Giờ đăng 18:30, hoặc giờ gần nhất sau hiện tại ít nhất 30 phút. Tạo 2 ảnh bằng media.generate (ratio 4:5, không chữ trong ảnh), posts.create với cả 2 mã ảnh, caption tiếng Anh, targets A1,A2; publish.check; publish.schedule (giờ Việt Nam, +07:00). Ghi ma_bai, trang_thai=da-len-lich. Giữ giới hạn: tối đa 3 bài mỗi ngày, cách nhau ít nhất 3 giờ.
+- Trả lời (đăng lên kênh): [XONG] Bài bù hôm nay — giờ, chủ đề, mã bài, kênh. Lỗi tool thì [VẤN ĐỀ] kèm dòng lỗi nguyên văn.

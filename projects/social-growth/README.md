@@ -21,7 +21,9 @@ Còn lại team **tự làm, tự điều phối, tự bàn bạc**: nghiên c�
 - **Có `DUYET.md`**: team tự lên lịch và đăng lên `A1`, `A2` theo kế hoạch, trong giới hạn dưới đây, không cần hỏi từng bài.
 
 ## Giới hạn khi tự đăng (sau khi đã duyệt)
-- Chỉ kênh `A1`, `A2`. Tối đa **3 bài mỗi ngày** (mỗi bài lên cả hai kênh), cách nhau ít nhất 3 giờ.
+- Chỉ kênh `A1`, `A2`. **Mỗi ngày ít nhất 1 bài, cả 7 ngày trong tuần** (chủ máy yêu cầu 2026-12-13), tối đa **3 bài mỗi ngày** (mỗi bài lên cả hai kênh), cách nhau ít nhất 3 giờ.
+- Ngày nào trong `lich-dang.csv` còn trống thì team tự thêm bài (từ `y-tuong.md` và kế hoạch đã duyệt). Bài Reel tới ngày đăng mà chưa có video thì đổi sang bài ảnh cùng chủ đề (Carousel 2 ảnh 4:5), để không ngày nào trống.
+- Lịch tuần: mỗi ngày tối đa 1 bài Reel (xưởng video làm 1–2 video mỗi đêm), bài Reel phải có trong lịch từ 2 ngày trước để kịp làm video. Bài thêm gấp trong ngày thì là bài ảnh.
 - Không bịa số liệu, khách hàng, giải thưởng, lời trích dẫn. Không giá / khuyến mãi khi kế hoạch không có. Không chính trị, tôn giáo, y tế, tài chính, nội dung người lớn, nội dung xúc phạm.
 - Không dùng nhạc, ảnh, video, nhân vật có bản quyền của người khác. Không giả mạo người hay thương hiệu thật. Ảnh AI để nhãn "ai generated" như CMS tự gắn.
 - Không mua quảng cáo, không tiêu tiền, không tạo tài khoản mới, không nhắn tin riêng cho người lạ.

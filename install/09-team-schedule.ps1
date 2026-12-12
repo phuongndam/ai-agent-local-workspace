@@ -3,8 +3,10 @@
 #   powershell -ExecutionPolicy Bypass -File install\09-team-schedule.ps1             # install / update
 #   powershell -ExecutionPolicy Bypass -File install\09-team-schedule.ps1 -Kickoff    # also start the PLANNING round now
 #   powershell -ExecutionPolicy Bypass -File install\09-team-schedule.ps1 -Remove     # remove every job listed here
+#   powershell -ExecutionPolicy Bypass -File install\09-team-schedule.ps1 -Only bai-hom-nay,giu-nhip-ngay
+#       # update only these jobs (removing a job cancels its live run, so this leaves running jobs alone)
 # Jobs fire only while the Hermes gateway runs (scripts\watchdog.ps1 keeps it up). Times are Vietnam time.
-param([switch]$Kickoff, [switch]$Remove)
+param([switch]$Kickoff, [switch]$Remove, [string[]]$Only)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $env:HERMES_HOME = Join-Path $root 'runtime\hermes'
@@ -20,6 +22,7 @@ if (-not $channel) { throw "MATTERMOST_TEAM_CHANNEL is missing in $mm" }
 # profile, name, schedule, deliver (team = post the answer in ~ai-team, local = keep it silent)
 $jobs = @(
     @{ p = 'default';    n = 'bai-hom-nay';    s = '30 5 * * *';         d = 'team'  }   # daily posts (05:30)
+    @{ p = 'default';    n = 'giu-nhip-ngay';  s = '0 15 * * *';         d = 'team'  }   # 15:00: no post today yet -> make one ([SILENT] otherwise)
     @{ p = 'researcher'; n = 'quet-xu-huong';  s = '15 */4 * * *';       d = 'local' }   # trend scan every 4 h
     @{ p = 'coder';      n = 'xuong-video';    s = '30 1 * * *';         d = 'local' }   # night video studio (01:30)
     @{ p = 'default';    n = 'so-lieu-ngay';   s = '0 23 * * *';         d = 'team'  }   # daily numbers (23:00)
@@ -28,6 +31,13 @@ $jobs = @(
     @{ p = 'default';    n = 'tong-ket-quy';   s = '0 10 1 1,4,7,10 *';  d = 'team'  }   # quarterly review
 )
 if ($Kickoff) { $jobs += @{ p = 'default'; n = 'khoi-dong-planning'; s = '1m'; d = 'team'; once = $true } }   # once, in 1 minute
+if ($Only) {
+    $wanted = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $known = @($jobs | ForEach-Object { $_.n })
+    $unknown = @($wanted | Where-Object { $_ -notin $known })
+    if ($unknown) { throw "Unknown job name(s): $($unknown -join ', ')" }
+    $jobs = @($jobs | Where-Object { $_.n -in $wanted })
+}
 
 function Invoke-ProfileHermes([string]$profileName) {
     # Windows PowerShell 5.1 does not escape " inside native arguments: do it here, or the prompt splits.
