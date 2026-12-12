@@ -43,6 +43,7 @@ Tiêu tiền (quảng cáo, gói trả phí). Thêm kênh / nền tảng / tài 
 | `ke-hoach-tong-the.md` | ai-content + ai-lead | PLANNING tổng thể (bản chủ máy duyệt): GOAL, KPI, trụ nội dung, nhịp đăng, lộ trình |
 | `ke-hoach-1-tuan.md`, `ke-hoach-1-thang.md`, `ke-hoach-quy.md`, `ke-hoach-6-thang.md`, `ke-hoach-1-nam.md` | ai-content | Kế hoạch theo từng mốc |
 | `lich-dang.csv` | ai-content | `ngay,gio_vn,kenh,tru,chu_de,dang,brief_anh_video,trang_thai,ma_bai` |
+| `kpi.md` | ai-sales | KPI theo mốc (tháng 1, 2–3, 4–6, 6–12) + bảng trigger tự điều chỉnh |
 | `y-tuong.md` | ai-researcher | Kho ý tưởng, xu hướng mới (mỗi lần quét thêm vào đầu file) |
 | `so-lieu.csv` | ai-lead | Số liệu mỗi ngày từ `insights.summary` / `insights.top_posts` |
 | `bao-cao/` | ai-lead | Báo cáo tuần / tháng / quý |
