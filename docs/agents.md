@@ -46,7 +46,7 @@ Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự
 - Tool có sẵn của từng agent: `runtime\hermes\bin\hermes.exe -p <profile> tools list`. MCP: `... -p <profile> mcp list`.
 
 ## Chạy 24/7 và tự vận hành (từ 2026-12-11)
-- **Giữ team luôn chạy:** `scripts\watchdog.ps1` bật lại llama-server và gateway khi chúng tắt; kẹt (`/health` lỗi 20 phút) thì khởi động lại llama. Tác vụ Windows "AI-local-team watchdog" chạy nó lúc đăng nhập và mỗi 5 phút: cài bằng `install\08-autostart.ps1` (chủ máy tự chạy một lần). `stop-team.bat`, `stop-llama.bat`, `kill-all-ai.bat` tạo `runtime\team.paused` để watchdog tạm nghỉ; `start-team.bat` xoá file đó. Nhật ký: `logs\watchdog.log`. Máy đang để không bao giờ ngủ (High performance). Sau khi máy khởi động lại cần có người đăng nhập Windows.
+- **Giữ team luôn chạy:** `scripts\watchdog.ps1` bật lại llama-server và gateway khi chúng tắt; kẹt (`/health` lỗi 20 phút) thì khởi động lại llama. Tác vụ Windows "AI-local-team watchdog" chạy nó lúc đăng nhập và mỗi 5 phút: cài bằng `install\08-autostart.ps1` (chủ máy tự chạy một lần). `stop-team.bat`, `stop-llama.bat`, `kill-all-ai.bat` tạo `runtime\team.paused` để watchdog tạm nghỉ; `start-team.bat` xoá file đó. Nhật ký: `logs\watchdog.log`. Máy đang để không bao giờ ngủ (High performance). Sau khi máy khởi động lại cần có người đăng nhập Windows, trừ khi đã làm theo `docs\van-hanh-24-7.md` (BIOS tự bật máy, Windows tự đăng nhập, Windows Update không tự khởi động lại).
 - **Lịch làm việc:** cron của Hermes, cài bằng `install\09-team-schedule.ps1` (prompt ở `config\hermes\cron\*.md`). Giờ Việt Nam:
 
 | Việc | Agent | Lịch | Báo lên kênh |
