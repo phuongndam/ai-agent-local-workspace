@@ -1,10 +1,33 @@
-# Tinh chỉnh llama.cpp: số đo thật trên máy 4060 Ti
+# Tinh chỉnh llama.cpp: số đo thật (RTX 3090 và 4060 Ti)
 
 Đo ngày 2026-12-09, llama.cpp b13091 (CUDA 13.5), Qwen4-35B-A3B GSQ-RCO **IQ3_XXS**, n-gram BF16, mmproj trên GPU, `--parallel 1`. Context hiện tại: **196.608 token (192K)**. Các số đo ban đầu dùng 400K.
 
 Máy: RTX 4060 Ti 16GB (**PCIe Gen3 x8** từ 2026-12-09, trước đó Gen2), 2× Xeon E5-2680 v2 (không AVX2), 80GB DDR3-1066.
 
-Đo lại máy khác hoặc sau khi đổi cấu hình: chạy `scripts\start-llama.bat`, rồi `scripts\bench-llama.bat`.
+Đo lại máy khác hoặc sau khi đổi cấu hình: chạy `scripts\start-llama.bat`, rồi `scripts\bench-llama.bat`. Kiểm tra chất lượng nhanh trên 9 bài giống việc của team: `python -I scripts\eval_llama.py --url http://127.0.0.1:8080 --out eval.json`.
+
+## RTX 3090 24GB: IQ3_XXS so với IQ3_S (đo 2026-12-14)
+
+Máy chính đã đổi sang RTX 3090 24GB (PCIe Gen3 x8). Đo với đúng tham số đang chạy thật: context 192K, KV q8_0, có vision, `-b 2048 -ub 512`, `--fit-target 1024`. Team được tạm dừng trong lúc đo, mỗi bản đo một lần. Cả model nằm trọn trên GPU, không expert nào phải chạy trên CPU.
+
+| | IQ3_XXS | IQ3_S |
+|---|---|---|
+| File model (GB, 10⁹ byte) | 15,54 | 16,61 |
+| VRAM của llama-server | 17,8–17,9 GB | 18,8–18,9 GB |
+| VRAM cả card (gồm Windows và màn hình) | 19,2–19,4 GB | 20,2–20,3 GB |
+| Sinh chữ (prompt ngắn) | 88,4 tok/s | 95,3 tok/s |
+| Đọc prompt 24K token | 1.954 tok/s | 2.144 tok/s |
+| Sinh chữ sau 24K context | 68,8 tok/s | 72,7 tok/s |
+| Perplexity tiếng Anh (16K token) | 5,888 ± 0,168 | 5,855 ± 0,168 |
+| Perplexity tiếng Việt (16K token) | 7,170 ± 0,211 | 7,051 ± 0,206 |
+| Bài thử của team (`scripts\eval_llama.py`) | 9/9 | 9/9 |
+| Thời gian nạp model | 41 giây | 36 giây |
+
+- **So với 4060 Ti:** sinh chữ nhanh khoảng 3,5 lần (25 → 88 tok/s), đọc prompt nhanh khoảng 2,4 lần (824 → 1.954 tok/s), vì không còn expert nào nằm trên CPU.
+- **IQ3_S nhỉnh hơn ở mọi số đo:** perplexity thấp hơn 0,6% với tiếng Anh và 1,7% với tiếng Việt, tốc độ nhanh hơn 6–10%. Đổi lại, nó tốn thêm 1 GB VRAM. Mỗi bản chỉ đo một lần, nên chênh lệch tốc độ vài phần trăm có thể là nhiễu. Bảng đo của ISTA-DASLab cũng xếp hai bản ngang nhau. Một lý do có thể khiến IQ3_S nhanh hơn: bản IQ3_XXS có nhiều tensor IQ2 và IQ1 hơn, và kernel CUDA của các kiểu này chậm hơn IQ3_S.
+- **Perplexity:** đo trên 8 đoạn × 2048 token. Văn bản tiếng Anh lấy từ tài liệu của Hermes, tiếng Việt lấy từ `docs\*.md`. Số càng thấp thì model lượng tử hoá càng gần model gốc.
+- **VRAM còn trống:** với IQ3_S còn khoảng 4,3 GB, vẫn hơn nhiều so với khoảng 1–1,5 GB nên chừa lại. Phần chừa này cần cho Windows, màn hình, Chrome và Parsec, vì khi VRAM đầy, driver trên Windows lặng lẽ đẩy dữ liệu sang RAM hệ thống và model chậm hẳn.
+- **Đổi bản đang dùng:** sửa `Quant` trong `config\llama\profile-rtx3090-24gb.ps1`, rồi chạy `scripts\restart-llama.bat`. Tải bản khác: `install\02-download-model.ps1 -Quant <IQ2_S|Q2_K_XL|IQ3_XXS|IQ3_S>`. Script tải ở chế độ thường của hf-xet (khoảng 60 MB/s, 16,6 GB trong 4,6 phút). Chế độ tốc độ cao từng lỗi `memory allocation failed` khi llama-server và máy ảo WSL của Docker chiếm gần hết bộ nhớ được cấp phát (79/88 GB).
 
 ## Context 192K + PCIe Gen3 (hiện tại)
 

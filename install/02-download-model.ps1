@@ -19,7 +19,12 @@ if (-not $uvx) { $uvx = Join-Path $env:APPDATA "Python\Python314\Scripts\uvx.exe
 if (-not (Test-Path $uvx)) { throw "uvx not found. Run: py -m pip install uv" }
 
 $env:HF_HUB_ENABLE_HF_TRANSFER = "0"
-$env:HF_XET_HIGH_PERFORMANCE = "1"
+# Normal hf-xet mode (~60 MB/s here). High-performance mode failed with "memory allocation ... failed" on
+# 2026-12-14 while llama-server and Docker's WSL VM held most of the commit limit.
+$env:HF_XET_HIGH_PERFORMANCE = "0"
+# Keep the Hugging Face and uv caches on F: (C: is for Windows only).
+if (-not $env:HF_HOME) { $env:HF_HOME = Join-Path $root "runtime\hf-home" }
+if (-not $env:UV_CACHE_DIR) { $env:UV_CACHE_DIR = Join-Path $root "runtime\uv-cache" }
 Write-Host "Downloading $Repo ($Quant + ngram $Ngram + mmproj) to $modelDir ..."
 # exact file names (hf >= 1.0 treats extra --include values as file names)
 & $uvx --from "huggingface_hub" hf download $Repo `
