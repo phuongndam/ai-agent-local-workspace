@@ -1,7 +1,7 @@
 # llama-server settings for a 24GB card (RTX 3090). Measured 2026-12-14 (docs\llama-tuning.md): everything on
 # the GPU, llama-server 17.9 GB VRAM with IQ3_XXS / 18.9 GB with IQ3_S, 88-95 tok/s generation, ~2000 tok/s prompt.
 @{
-    Quant          = 'IQ3_XXS'        # or 'IQ3_S' (+1 GB VRAM, slightly lower perplexity, a little faster)
+    Quant          = 'IQ3_S'          # from 2026-12-14; IQ3_XXS: -1 GB VRAM, slightly higher perplexity
     Vision         = $true
     Alias          = 'qwen4-35b-a3b'
     Host           = '127.0.0.1'

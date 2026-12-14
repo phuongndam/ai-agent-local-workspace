@@ -43,6 +43,16 @@ Cùng cài đặt đó bằng giao diện: `gpedit.msc` → Computer Configurati
 
 Sau đó tự cài bản cập nhật khi tiện, ví dụ mỗi Chủ nhật sau 21:00 (sau báo cáo tuần). Bỏ cài đặt: xoá khoá `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU` rồi `gpupdate /force`.
 
-## 4. Nên có thêm
+## 4. Giới hạn công suất GPU và kiểm tra bộ nguồn
+Từ 11 đến 14/12 máy tắt đột ngột 4 lần. Lần nào cũng có Kernel-Power 41, BugcheckCode 0, không bấm nút nguồn, và hai lần xảy ra đúng lúc RTX 3090 chạy hết công suất. Nghi bộ nguồn tự ngắt khi card hút điện vọt lên (xem `docs\operations.md`, mục 25).
+- **Giới hạn 280 W, giữ sau mỗi lần khởi động:** mở PowerShell bằng quyền Administrator, chạy một lần:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File F:\AI-local-workspace\install\10-gpu-power-limit.ps1
+  ```
+  Đổi mức: thêm `-Watts 250`. Bỏ giới hạn: thêm `-Remove`. Kiểm tra: `nvidia-smi --query-gpu=power.limit --format=csv`. Model gần như không chậm đi, vì tốc độ sinh chữ phụ thuộc băng thông bộ nhớ hơn là công suất.
+- **Card MSI có 3 đầu 8-pin:** không có đầu chính hay đầu phụ, phải cắm đủ cả 3. Mỗi đầu nên đi một cáp PCIe riêng từ bộ nguồn, không dùng một cáp có 2 đầu cho 2 ổ trên card. Tuyệt đối không cắm cáp CPU (EPS 4+4, ghi "CPU"): chân 12V và mát của nó đảo so với cáp PCIe. Không dùng đầu chuyển từ Molex hay SATA.
+- **Bộ nguồn:** RTX 3090 (370 W, kèm những cú vọt rất ngắn cao hơn nhiều), 2 Xeon (~230 W), bo mạch, RAM và ổ đĩa (~100 W). Nên dùng bộ nguồn tốt khoảng 1000 W, thấp nhất 850 W loại đời mới.
+
+## 5. Nên có thêm
 - **UPS** (bộ lưu điện) khoảng 1000–1500 VA, nếu chỗ đặt máy hay mất điện. Lần tắt máy lúc 13:19 ngày 11/12 không có màn hình xanh và không có lỗi phần cứng, giống mất điện hoặc treo cứng.
 - Theo dõi: mở `logs\watchdog.log` xem lần cuối team được bật lại. Kênh ~ai-team mỗi ngày có tin số liệu lúc 23:00 và tin bài lúc 05:30. Thiếu hai tin này là máy hoặc team có vấn đề.
