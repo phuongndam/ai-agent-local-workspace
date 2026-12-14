@@ -29,6 +29,13 @@ Còn lại team **tự làm, tự điều phối, tự bàn bạc**: nghiên c�
 - Không dùng nhạc, ảnh, video, nhân vật có bản quyền của người khác. Không giả mạo người hay thương hiệu thật. Ảnh AI để nhãn "ai generated" như CMS tự gắn.
 - Không mua quảng cáo, không tiêu tiền, không tạo tài khoản mới, không nhắn tin riêng cho người lạ.
 
+## Thể loại Reel animation (chủ máy duyệt 2026-12-14)
+Video dọc do **ai-coder lập trình bằng HTML** rồi render ra MP4: không quay, không cần ảnh thật. Xưởng và template: `F:\AI-local-workspace\tools\studio\README.md`, mục "Video animation HTML".
+- **Hợp với:** giải thích vì sao (khoa học pha chế, vì sao lớp đồ uống không trộn vào nhau), so sánh (tỉ lệ cà phê / sữa của latte, cappuccino, flat white), sơ đồ công thức từng bước, mô phỏng (đá tan, bọt sữa, chiết xuất), chữ động nêu mẹo, đếm ngược, câu đố "bạn chọn A hay B".
+- **Nhịp đăng:** khoảng **3 bài mỗi tuần**. Mặc định là bài thứ hai trong ngày, lúc **21:30** giờ Việt Nam (14:30 UTC, sáng ở Mỹ), vào những ngày bài 18:30 là bài ảnh. Như vậy vẫn giữ được tối đa 1 bài Reel mỗi ngày và hai bài cách nhau ít nhất 3 giờ.
+- **Trong `lich-dang.csv`:** cột `dang` ghi `Reel animation 9:16 20-30s`. `brief_anh_video` (tiếng Anh) ghi ý tưởng hình ảnh, thư viện dự kiến (three.js / SVG + d3 / canvas / anime.js), lời đọc chính và hook 2 giây đầu. Bài phải có trong lịch ít nhất 2 ngày trước ngày đăng.
+- **Nội dung:** số liệu chỉ lấy từ `nghien-cuu.md` hoặc nguồn ghi rõ, không bịa. Không logo, nhân vật hay nhạc có bản quyền. Chữ tiếng Anh, to, đọc được khi tắt tiếng.
+
 ## Việc phải hỏi (`[CẦN DUYỆT]`, ai-lead tag chủ máy, chờ trả lời)
 Tiêu tiền (quảng cáo, gói trả phí). Thêm kênh / nền tảng / tài khoản mới. Xoá hay lưu trữ bài đã đăng. Đổi GOAL, KPI hay hướng nội dung lớn. Deploy code lên server thật (CMS production). Cài phần mềm vào hệ thống Windows (ngoài `F:\AI-local-workspace`). Bất cứ việc gì ngoài tài khoản test.
 

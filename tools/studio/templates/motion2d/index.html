@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio reel template (2D motion graphics: SVG + d3 + anime.js + CSS)</title>
+<!-- Explainer / infographic reel in 2D. Copy this folder, edit SCRIPT, render with:
+     node F:\AI-local-workspace\tools\studio\render.mjs index.html --out reel.mp4 --voice vo.wav --music bed.wav
+     Four scene types, each driven only by the time t passed to STUDIO.seek(t):
+       1. kinetic title   - anime.js timeline (autoplay off, tl.seek(ms))
+       2. step cards      - CSS @keyframes, sought with the Web Animations API (seekCss)
+       3. bar chart       - d3 scales + an easing of t (never d3.transition: it runs on a timer)
+       4. ring / one number - d3.arc + an easing of t
+     Delete a scene by removing its SCRIPT entry. Numbers in SCRIPT.chart / SCRIPT.ring must come from a source
+     (projects\social-growth\nghien-cuu.md); the 'Example' values below must never be published. -->
+<script src="/_studio/d3/dist/d3.min.js"></script>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; color: #fff; }
+  #bg, #fx { position: absolute; inset: 0; }
+  .layer { position: absolute; left: 80px; right: 80px; text-align: center; }
+  /* 1. title */
+  #title { top: 320px; font-size: 104px; font-weight: 800; line-height: 1.04; letter-spacing: -1px; }
+  #title .w { display: inline-block; margin: 0 14px; opacity: 0; }
+  #title small { display: block; margin-top: 34px; font-size: 42px; font-weight: 600; letter-spacing: 6px; opacity: 0; }
+  /* 2. step cards (CSS keyframes; animation-delay = the second of the video when the card appears) */
+  #steps { top: 560px; display: flex; flex-direction: column; gap: 46px; }
+  .card { display: flex; align-items: center; gap: 40px; padding: 38px 46px; border-radius: 36px; text-align: left;
+          background: rgba(255,255,255,.09); box-shadow: 0 18px 50px rgba(0,0,0,.35);
+          font-size: 60px; font-weight: 700; opacity: 0;
+          animation: pop 0.7s cubic-bezier(.2,1.4,.4,1) both, fadeout 0.5s ease-in forwards; }
+  /* fadeout must not fill backwards: it would override pop's hidden state before the card appears */
+  .card .n { flex: 0 0 120px; height: 120px; border-radius: 60px; display: grid; place-items: center; font-size: 64px; font-weight: 800; color: #10131f; }
+  @keyframes pop { from { opacity: 0; transform: translateX(-160px) scale(.85); } to { opacity: 1; transform: none; } }
+  @keyframes fadeout { from { opacity: 1; } to { opacity: 0; transform: translateY(-40px); } }
+  /* 3. chart + 4. ring */
+  #chart, #ring { position: absolute; left: 0; top: 0; }
+  .ctitle { font-size: 58px; font-weight: 800; }
+  .clabel { font-size: 48px; font-weight: 700; }
+  .cvalue { font-size: 52px; font-weight: 800; }
+  .rbig { font-size: 190px; font-weight: 800; }
+  .rsub { font-size: 50px; font-weight: 600; }
+  /* captions + cta */
+  #caption { bottom: 420px; font-size: 58px; font-weight: 700; line-height: 1.2; }
+  #caption span { background: rgba(0,0,0,.55); padding: 10px 22px; border-radius: 18px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #cta { top: 780px; font-size: 84px; font-weight: 800; opacity: 0; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+  #cta small { display: block; margin-top: 30px; font-size: 46px; font-weight: 600; }
+</style>
+</head>
+<body>
+<svg id="bg" width="1080" height="1920"></svg>
+<div id="title" class="layer"></div>
+<div id="steps" class="layer"></div>
+<svg id="chart" width="1080" height="1920"></svg>
+<svg id="ring" width="1080" height="1920"></svg>
+<div id="caption" class="layer"><span></span></div>
+<div id="cta" class="layer"></div>
+<script type="module">
+import { createTimeline, stagger } from '/_studio/animejs/dist/bundles/anime.esm.min.js';
+
+// ---- Edit this: the story of the reel (times in seconds) ---------------------------------------------
+const SCRIPT = {
+  duration: 20,
+  palette: { bg1: '#0d1326', bg2: '#25345c', accent: '#ffb347', accent2: '#5ad1ff', soft: '#ffd9a8' },
+  title: { words: ['Your', 'hook', 'in', 'five', 'words'], sub: 'SERIES NAME', from: 0.2, to: 3.6 },
+  steps: { from: 3.8, to: 9.0, items: [                  // a card appears at `at`, all leave at `to`
+    { at: 4.0, text: 'First step, short' },
+    { at: 5.4, text: 'Second step' },
+    { at: 6.8, text: 'Third step pays off' },
+  ] },
+  chart: { from: 9.2, to: 15.2, title: 'Example data, replace', unit: '%', bars: [
+    { label: 'Example A', value: 60 },
+    { label: 'Example B', value: 30 },
+    { label: 'Example C', value: 10 },
+  ] },
+  ring: { from: 15.4, to: 18.0, value: 42, unit: '%', label: 'Example number, replace' },
+  captions: [                                         // burned-in captions: most people watch without sound
+    { from: 3.9, to: 8.9,  text: 'Say what the steps mean.' },
+    { from: 9.3, to: 15.1, text: 'Explain the chart in one line.' },
+    { from: 15.5, to: 17.9, text: 'One number to remember.' },
+  ],
+  cta: { text: 'Follow for more', sub: 'Save this for later', from: 18.1, to: 20 },
+};
+// -------------------------------------------------------------------------------------------------------
+
+const W = 1080, H = 1920, P = SCRIPT.palette;
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ease = d3.easeCubicOut;
+const span = (t, a, b) => clamp01((t - a) / (b - a));                 // 0..1 progress of t between a and b
+const inOut = (t, from, to, f = 0.4) => Math.min(span(t, from, from + f), 1 - span(t, to - f, to));   // fade in, hold, fade out
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+// Background: gradient + slow soft circles (positions from a seeded random, motion from t)
+const bg = d3.select('#bg');
+const grad = bg.append('defs').append('linearGradient').attr('id', 'g').attr('x1', 0).attr('y1', 0).attr('x2', 0.3).attr('y2', 1);
+grad.append('stop').attr('offset', 0).attr('stop-color', P.bg1);
+grad.append('stop').attr('offset', 1).attr('stop-color', P.bg2);
+bg.append('rect').attr('width', W).attr('height', H).attr('fill', 'url(#g)');
+const r = rng(7);
+const blobs = d3.range(9).map(() => ({ x: r() * W, y: r() * H, rad: 80 + r() * 220, sp: 0.2 + r() * 0.6, ph: r() * 6.28 }));
+const blobEls = bg.selectAll('circle.blob').data(blobs).join('circle').attr('class', 'blob')
+  .attr('r', (d) => d.rad).attr('fill', (d, i) => (i % 2 ? P.accent2 : P.accent)).attr('opacity', 0.07);
+
+// 1. Kinetic title (anime.js timeline, sought by time)
+const title = document.getElementById('title');
+title.innerHTML = SCRIPT.title.words.map((w) => `<span class="w">${w}</span>`).join('') + `<small>${SCRIPT.title.sub}</small>`;
+title.querySelector('small').style.color = P.accent;
+const tl = createTimeline({ autoplay: false });
+tl.add(title.querySelectorAll('.w'), { opacity: [0, 1], translateY: [90, 0], rotate: [-8, 0], duration: 600, delay: stagger(110), ease: 'outBack' }, SCRIPT.title.from * 1000)
+  .add(title.querySelector('small'), { opacity: [0, 1], translateY: [30, 0], duration: 500, ease: 'outQuad' }, SCRIPT.title.from * 1000 + 700);
+
+// 2. Step cards (CSS keyframes; seekCss() below moves every CSS animation to time t)
+const steps = document.getElementById('steps');
+SCRIPT.steps.items.forEach((s, i) => {
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = `<div class="n" style="background:${i % 2 ? P.accent2 : P.accent}">${i + 1}</div><div>${s.text}</div>`;
+  c.style.animationDelay = `${s.at}s, ${SCRIPT.steps.to - 0.5}s`;
+  steps.appendChild(c);
+});
+function seekCss(t) { for (const a of document.getAnimations()) { if (a.playState !== 'paused') a.pause(); a.currentTime = t * 1000; } }
+
+// 3. Bar chart (d3 scales; bars grow with an easing of t)
+const chart = d3.select('#chart');
+const C = SCRIPT.chart, cx = 120, cw = W - 240, top = 640, rowH = 230;
+const xs = d3.scaleLinear().domain([0, d3.max(C.bars, (b) => b.value)]).range([0, cw - 140]);
+const cTitle = chart.append('text').attr('class', 'ctitle').attr('x', W / 2).attr('y', top - 90).attr('text-anchor', 'middle').attr('fill', '#fff').text(C.title);
+const rows = chart.selectAll('g.row').data(C.bars).join('g').attr('class', 'row').attr('transform', (d, i) => `translate(${cx},${top + i * rowH})`);
+rows.append('text').attr('class', 'clabel').attr('y', 0).attr('fill', P.soft).text((d) => d.label);
+rows.append('rect').attr('y', 30).attr('height', 96).attr('rx', 26).attr('width', cw).attr('fill', 'rgba(255,255,255,.08)');
+const bars = rows.append('rect').attr('class', 'bar').attr('y', 30).attr('height', 96).attr('rx', 26).attr('fill', (d, i) => (i % 2 ? P.accent2 : P.accent));
+const vals = rows.append('text').attr('class', 'cvalue').attr('y', 98).attr('fill', '#fff');
+
+// 4. Ring with one number (d3.arc)
+const ring = d3.select('#ring').append('g').attr('transform', `translate(${W / 2},${940})`);
+const R = SCRIPT.ring, arc = d3.arc().innerRadius(250).outerRadius(300).startAngle(0).cornerRadius(25);
+ring.append('path').attr('d', arc({ endAngle: 2 * Math.PI })).attr('fill', 'rgba(255,255,255,.1)');
+const ringArc = ring.append('path').attr('fill', P.accent2);
+const ringNum = ring.append('text').attr('class', 'rbig').attr('text-anchor', 'middle').attr('y', 66).attr('fill', '#fff');
+ring.append('text').attr('class', 'rsub').attr('text-anchor', 'middle').attr('y', 420).attr('fill', P.soft).text(R.label);
+
+const caption = document.querySelector('#caption span');
+const cta = document.getElementById('cta');
+cta.innerHTML = `${SCRIPT.cta.text}<small style="color:${P.accent}">${SCRIPT.cta.sub}</small>`;
+
+function seek(t) {
+  blobEls.attr('cx', (d) => d.x + Math.sin(t * d.sp + d.ph) * 60).attr('cy', (d) => d.y + Math.cos(t * d.sp * 0.8 + d.ph) * 80);
+  tl.seek(t * 1000);
+  title.style.opacity = 1 - span(t, SCRIPT.title.to - 0.4, SCRIPT.title.to);
+  seekCss(t);
+  // chart
+  chart.attr('opacity', inOut(t, C.from, C.to));
+  cTitle.attr('opacity', span(t, C.from, C.from + 0.5));
+  bars.attr('width', (d, i) => xs(d.value) * ease(span(t, C.from + 0.4 + i * 0.35, C.from + 1.6 + i * 0.35)));
+  vals.attr('x', (d, i) => xs(d.value) * ease(span(t, C.from + 0.4 + i * 0.35, C.from + 1.6 + i * 0.35)) + 24)
+      .text((d, i) => Math.round(d.value * ease(span(t, C.from + 0.4 + i * 0.35, C.from + 1.6 + i * 0.35))) + C.unit);
+  // ring
+  const rp = ease(span(t, R.from + 0.2, R.from + 1.6));
+  d3.select('#ring').attr('opacity', inOut(t, R.from, R.to));
+  ringArc.attr('d', arc({ endAngle: 2 * Math.PI * (R.value / 100) * rp }));
+  ringNum.text(Math.round(R.value * rp) + R.unit);
+  // captions + cta
+  const c = SCRIPT.captions.find((x) => t >= x.from && t <= x.to);
+  caption.textContent = c ? c.text : '';
+  caption.parentElement.style.opacity = c ? inOut(t, c.from, c.to, 0.25) : 0;
+  cta.style.opacity = inOut(t, SCRIPT.cta.from, SCRIPT.cta.to + 1, 0.5);
+  cta.style.transform = `scale(${0.92 + 0.08 * ease(span(t, SCRIPT.cta.from, SCRIPT.cta.from + 0.6))})`;
+}
+
+window.STUDIO = { width: W, height: H, fps: 30, duration: SCRIPT.duration,
+  ready: document.fonts.ready.then(() => seek(0)), seek };
+</script>
+</body>
+</html>

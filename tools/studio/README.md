@@ -15,6 +15,7 @@ GPU đã dành cho model chính (llama), nên xưởng chỉ dùng CPU. Video 15
 |---|---|---|
 | `reel-threejs` | Cảnh 3D, đồ hoạ minh hoạ, mô phỏng, trình chiếu ý tưởng | Sửa `SCRIPT` hoặc viết lại phần three.js |
 | `slideshow` | Video công thức / hướng dẫn từng bước từ ảnh tĩnh (ví dụ ảnh AI tạo bằng `cms op=media.generate`) | Zoom chậm (Ken Burns), nhãn STEP, chữ, CTA. Tải ảnh về cạnh `index.html` (`curl -o slide1.jpg <url ảnh của media>`), mỗi ảnh một bước. 18 giây render khoảng 4 phút |
+| `motion2d` | Video giải thích dạng đồ hoạ 2D: chữ động, thẻ từng bước, biểu đồ, một con số lớn | SVG + d3 + anime.js + CSS. Bỏ cảnh nào thì xoá mục đó trong `SCRIPT`. Số liệu mẫu ghi "Example": phải thay bằng số có nguồn |
 
 ### Chọn cách làm theo brief
 Team không quay được video thật. Brief viết "quay cận tay", "rót latte art", "time-lapse" thì làm bằng **ảnh AI + template `slideshow`**:
@@ -22,7 +23,29 @@ Team không quay được video thật. Brief viết "quay cận tay", "rót lat
 2. Giữ cùng phong cách giữa các ảnh: cùng ly, cùng ánh sáng, cùng góc máy. Ghi rõ trong mỗi prompt, ví dụ "same tall clear glass, warm morning light, dark wood counter, top-down 45° close-up".
 3. Chữ trên video (bước, mẹo) do template vẽ. Ảnh **không** chứa chữ.
 
-Brief dạng giải thích, so sánh, số liệu, mô phỏng thì dùng `reel-threejs` (đồ hoạ), có thể kèm ảnh AI làm nền. Hài / skit chưa có công cụ phù hợp: làm dạng trình chiếu ảnh AI kèm chữ thoại, hoặc báo ai-lead đổi sang bài khác.
+Brief dạng giải thích, so sánh, số liệu, mô phỏng, hoặc cột `dang` ghi **`Reel animation`**: làm video animation HTML (mục dưới). Hài / skit chưa có công cụ phù hợp: làm dạng trình chiếu ảnh AI kèm chữ thoại, hoặc báo ai-lead đổi sang bài khác.
+
+## Video animation HTML (thể loại `Reel animation`, chủ máy duyệt 2026-12-14)
+ai-coder **lập trình** video: viết một trang HTML mà mọi hình ảnh là hàm của thời điểm `t`, rồi render như 5 bước dưới đây.
+- **Chọn template:** `motion2d` cho chữ, bước, biểu đồ, số liệu, sơ đồ, đếm ngược. `reel-threejs` cho cảnh 3D: ly, lớp đồ uống, hạt cà phê, mô phỏng rót hay tan. Ghép được cả hai: canvas three.js làm nền, lớp SVG / HTML ở trên. Ý tưởng không hợp template nào thì viết trang mới, miễn giữ đúng hợp đồng.
+- **Thư viện có sẵn**, phục vụ ở `/_studio/`, chạy offline, giấy phép cho phép dùng thương mại. Cách gọi để video tua đúng theo `t`:
+
+| Thư viện | Nạp | Cách dùng trong `seek(t)` |
+|---|---|---|
+| three.js (MIT) | import map, xem `reel-threejs` | Đặt vị trí, góc xoay, màu theo `t`, rồi `renderer.render()` |
+| d3 7 (ISC) | `<script src="/_studio/d3/dist/d3.min.js">` | Chỉ dùng thang đo, `d3.arc`, `d3.line`, `d3.interpolate`, `d3.ease*`. **Không** dùng `d3.transition()`, vì nó chạy theo đồng hồ chứ không theo `t` |
+| anime.js 4 (MIT) | `import { createTimeline, stagger } from '/_studio/animejs/dist/bundles/anime.esm.min.js'` | `createTimeline({ autoplay: false })`, mốc thời gian tính bằng ms, rồi `tl.seek(t * 1000)` |
+| CSS `@keyframes` | trong `<style>` | `animation-delay` = giây trong video. Gọi `seekCss(t)` (có trong `motion2d`) để dời mọi animation tới `t`. Animation thứ hai trên cùng thuộc tính chỉ dùng `forwards`, không dùng `both` |
+| matter-js 0.20 (MIT), vật lý | `<script src="/_studio/matter-js/build/matter.min.js">` | Bước cố định `Engine.update(engine, 1000/60)`. Trong `seek(t)`, nếu `t` nhỏ hơn thời điểm đã mô phỏng thì tạo lại engine từ đầu; còn không thì chạy tiếp đến `t`. Vẽ bằng canvas hoặc SVG |
+| Canvas 2D | không cần nạp | Xoá rồi vẽ lại toàn bộ khung theo `t` |
+
+- **Tiêu chí chất lượng** (ai-coder tự soát 3 khung hình bằng vision trước khi ghi `video-xong`):
+  1. Hook trong 2 giây đầu: chữ to, có chuyển động.
+  2. Cứ 3–5 giây đổi cảnh hoặc có chuyển động mới, không để một hình đứng yên quá 3 giây.
+  3. Chữ từ 56 px trở lên, nằm trong lề an toàn (trên 250 px, dưới 400 px), có nền hoặc bóng nên đọc được.
+  4. Một bảng màu cho cả video. Có giọng đọc Kokoro khớp với chữ, và nhạc nền.
+  5. Số liệu có nguồn (`nghien-cuu.md`). Không còn chữ "Example" nào trong video.
+- Thời gian render (đo 2026-12-14): `motion2d` 20 giây (600 khung) mất 201 giây bằng CPU.
 
 ## Làm một video: 5 bước
 Thư mục của mỗi video: `F:\AI-local-workspace\projects\social-growth\video\<yyyy-mm-dd>-<ten-ngan>\`. Lệnh dưới đây chạy trong Git Bash.
