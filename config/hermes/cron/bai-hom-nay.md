@@ -8,4 +8,5 @@
      - Bài ảnh khác: posts.write với at (+07:00), targets A1,A2, language English, key social-growth-<ngay>-<gio>.
      - Bài Reel đã có reel.mp4: làm theo mục "Đăng video lên CMS" trong F:\AI-local-workspace\tools\studio\README.md.
   Tối đa 3 bài mỗi ngày, cách nhau ít nhất 3 giờ, giờ đăng phải sau hiện tại ít nhất 30 phút.
+  Dòng có trang_thai = hoan là bài chủ máy đã hoãn: không lên lịch lại, không đổi, không thêm bài thay cho ngày đó. Trong bảng báo cáo ghi "hoãn theo chủ máy"; ngày đó không tính là [VẤN ĐỀ].
 - Trả lời (đăng lên kênh): [XONG] Bài hôm nay — bảng ngày, giờ, chủ đề, mã bài, kênh, trạng thái của hôm nay và ngày mai; dòng lỗi nguyên văn nếu có. Lỗi tool, hoặc hôm nay vẫn không có bài nào đã lên lịch, thì [VẤN ĐỀ] kèm lý do.
