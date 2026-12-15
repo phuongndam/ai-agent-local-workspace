@@ -24,6 +24,7 @@ $jobs = @(
     @{ p = 'default';    n = 'bai-hom-nay';    s = '30 5 * * *';         d = 'team'  }   # daily posts (05:30)
     @{ p = 'default';    n = 'giu-nhip-ngay';  s = '0 15 * * *';         d = 'team'  }   # 15:00: no post today yet -> make one ([SILENT] otherwise)
     @{ p = 'researcher'; n = 'quet-xu-huong';  s = '15 */4 * * *';       d = 'local' }   # trend scan every 4 h
+    @{ p = 'researcher'; n = 'ban-tin-vi-mo';  s = '0 7 * * *';          d = 'team'  }   # world macro briefing for the owner (07:00)
     @{ p = 'coder';      n = 'xuong-video';    s = '30 1 * * *';         d = 'local' }   # night video studio (01:30)
     @{ p = 'default';    n = 'so-lieu-ngay';   s = '0 23 * * *';         d = 'team'  }   # daily numbers (23:00)
     @{ p = 'default';    n = 'tong-ket-tuan';  s = '0 20 * * 0';         d = 'team'  }   # weekly review (Sun 20:00)

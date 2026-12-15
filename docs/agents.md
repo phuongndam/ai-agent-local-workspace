@@ -55,6 +55,7 @@ Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự
 | `bai-hom-nay`: lên lịch bài hôm nay và ngày mai; ngày trống thì thêm bài ảnh, Reel chưa có video thì đổi sang ảnh | lead | 05:30 mỗi ngày | `[XONG]` |
 | `giu-nhip-ngay`: hôm nay chưa có bài nào thì làm bài ảnh bù | lead | 15:00 mỗi ngày | chỉ khi phải làm bài bù |
 | `quet-xu-huong`: thêm ý tưởng vào `y-tuong.md` | researcher | mỗi 4 giờ (00:15, 04:15, …) | không |
+| `ban-tin-vi-mo`: bản tin kinh tế, chính trị, công nghệ thế giới cho chủ máy, lưu ở `research\ban-tin-vi-mo\<ngày>.md` | researcher | 07:00 mỗi ngày | tóm tắt 8–12 dòng |
 | `xuong-video`: làm video (tối đa 2) cho bài Reel trong 3 ngày tới | coder | 01:30 mỗi đêm | không |
 | `so-lieu-ngay`: số liệu vào `so-lieu.csv` | lead | 23:00 | một dòng |
 | `tong-ket-tuan`: báo cáo tuần, lập lịch tuần tới | lead → sales → content | Chủ nhật 20:00 | `[XONG]` |
