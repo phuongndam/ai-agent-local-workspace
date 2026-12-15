@@ -19,7 +19,7 @@
     Threads        = [Math]::Max(4, [int]([Environment]::ProcessorCount / 2))
     ThreadsBatch   = [Math]::Max(4, [int]([Environment]::ProcessorCount / 2))
     Numa           = $null
-    CacheRamMiB    = 16384
+    CacheRamMiB    = 6144              # 6 GB prompt cache. 16384 let llama-server grow to 38.7 GB and, with Docker's WSL VM (~20 GB), hit the 84 GB commit limit: bad_alloc, exit 0xC0000409 (2026-12-15 16:24)
     ReasoningEffort= 'high'
     SpecType       = $null
     SpecDraftNMax  = 3
