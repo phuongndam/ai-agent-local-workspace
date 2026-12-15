@@ -244,6 +244,11 @@ function Invoke-Serve {
     Write-Info "$($P.Exe) $($a -join ' ')" 'DarkGray'
     & $P.Exe @a
     $code = $LASTEXITCODE
+    # Keep the exit code: a CUDA error or ggml abort prints only to this window (not to --log-file) and exits
+    # with 3; 0xC0000005 = crash; 0xC000013A = Ctrl+C / window closed. (2026-12-15: two silent exits at logon.)
+    try {
+        Add-Content -Path $log -Encoding utf8 -Value ("[llama.ps1] {0} llama-server exited with code {1} (0x{2:X8})" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $code, $code)
+    } catch { }
     # 0 = normal, -1073741510 / 0xC000013A = closed by Ctrl+C
     if ($code -ne 0 -and $code -ne -1073741510 -and $code -ne 130) {
         Write-Info "llama-server exited with code $code. Log: $log" 'Red'
