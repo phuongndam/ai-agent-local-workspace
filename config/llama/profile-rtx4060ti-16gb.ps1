@@ -20,7 +20,8 @@
     Threads        = 20               # physical cores (2 sockets x 10)
     ThreadsBatch   = 20
     Numa           = $null            # e.g. 'distribute' (dual-socket); measured: see docs\llama-tuning.md
-    CacheRamMiB    = 16384            # host-RAM prompt cache: fast switching between agents
+    CacheRamMiB    = 8192             # host-RAM prompt cache: fast switching between agents. 2026-12-17: llama-server holds 15.8 GB private RAM right after load,
+                                      # so 16384 could reach ~35 GB and, with Docker's WSL VM, the 84 GB commit limit (bad_alloc seen on the 3090, docs\operations.md #27)
     ReasoningEffort= 'high'           # off | low | high | xhigh (model card numbers use xhigh)
     SpecType       = $null            # 'draft-mtp' = MTP speculative decoding (only if faster here)
     SpecDraftNMax  = 3

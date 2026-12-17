@@ -1,5 +1,10 @@
 # Tinh chỉnh llama.cpp: số đo thật (RTX 3090 và 4060 Ti)
 
+**Máy chính đang dùng RTX 4060 Ti 16GB** (chủ máy lắp lại ngày 2026-12-17; RTX 3090 chỉ chạy từ 13 đến 16/12). Script tự chọn profile `rtx4060ti-16gb` theo VRAM, không cần ghi đè. Đo lại ngày 17/12 với đúng tham số đang chạy (IQ3_XXS, 192K, KV q8_0, vision, `-b 2048 -ub 2048`):
+- nạp model 25 giây; VRAM 15,5–15,7 / 16,4 GB;
+- sinh chữ 19,5 tok/s (prompt ngắn), đọc prompt 17K token ở 1.019 tok/s, sinh chữ sau đó 22,5 tok/s;
+- RAM riêng của llama-server ngay sau khi nạp là **15,8 GB**, cao hơn nhiều so với 6–7 GB đo ngày 9/12. Vì vậy `--cache-ram` hạ từ 16384 xuống **8192**: tổng tối đa khoảng 24 GB, ngang mức của 3090 sau lần sửa ở mục 27 `docs\operations.md`.
+
 Đo ngày 2026-12-09, llama.cpp b13091 (CUDA 13.5), Qwen4-35B-A3B GSQ-RCO **IQ3_XXS**, n-gram BF16, mmproj trên GPU, `--parallel 1`. Context hiện tại: **196.608 token (192K)**. Các số đo ban đầu dùng 400K.
 
 Máy: RTX 4060 Ti 16GB (**PCIe Gen3 x8** từ 2026-12-09, trước đó Gen2), 2× Xeon E5-2680 v2 (không AVX2), 80GB DDR3-1066.
@@ -63,7 +68,7 @@ Gen3 tăng tốc đọc prompt 11-19% và sinh chữ ~2-10% so với Gen2. Mức
 | KV f16, ub 512 (chỉ ước lượng) | 33/40 | n/a | n/a | n/a |
 
 - Lần nạp model mất 35-50 giây (`start-llama.bat` tự chờ tới khi sẵn sàng).
-- VRAM khi chạy khoảng 15,5-15,9 / 16,4 GB. RAM tiến trình khoảng 6-7 GB, chưa tính cache file của Windows.
+- VRAM khi chạy khoảng 15,5-15,9 / 16,4 GB. RAM tiến trình khoảng 6-7 GB, chưa tính cache file của Windows (đo 9/12; ngày 17/12 đo được 15,8 GB, xem đầu trang).
 - Vision: ảnh 640×360 mất ~255 token, trả lời trong ~8 giây.
 
 ## Vì sao chọn D
@@ -74,7 +79,7 @@ Gen3 tăng tốc đọc prompt 11-19% và sinh chữ ~2-10% so với Gen2. Mức
 
 ## Ước lượng thời gian
 - Lượt đầu của một agent (prompt hệ thống + tool ~15-25K token): khoảng 20-40 giây ở 192K (30-60 giây ở 400K).
-- Các lượt sau dùng lại cache, chỉ đọc phần mới, nên nhanh hơn nhiều. `--cache-ram 16384` giữ cache của từng agent khi chuyển qua lại.
+- Các lượt sau dùng lại cache, chỉ đọc phần mới, nên nhanh hơn nhiều. `--cache-ram 8192` (16384 trước 17/12) giữ cache của từng agent khi chuyển qua lại.
 - Đọc đầy 192K token: khoảng 4-6 phút (chậm dần khi context lớn lên). Đó là **giới hạn tối đa**, không phải mức nên dùng thường xuyên; Hermes tự nén lịch sử khi gần đầy.
 
 ## PCIe Gen3 (đã bật)
