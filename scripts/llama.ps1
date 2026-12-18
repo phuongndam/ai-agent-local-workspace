@@ -65,6 +65,8 @@ function Get-ServerArgs([string]$LogFile) {
     if ($null -ne $P.NCpuMoe) { $a += @('--n-cpu-moe', $P.NCpuMoe) }
     if ($P.Numa) { $a += @('--numa', $P.Numa) }
     if ($P.ReasoningEffort) { $a += @('--reasoning-effort', $P.ReasoningEffort) }
+    if ($P.ReasoningBudget -and $P.ReasoningBudget -gt 0) { $a += @('--reasoning-budget', $P.ReasoningBudget) }
+    if ($P.KvUnified) { $a += '--kv-unified' }
     if ($P.SpecType) { $a += @('--spec-type', $P.SpecType, '--spec-draft-n-max', $P.SpecDraftNMax) }
     if ($P.ApiKeyFile) { $a += @('--api-key-file', $P.ApiKeyFile) }
     if ($P.ExtraArgs) { $a += $P.ExtraArgs }

@@ -9,7 +9,8 @@
     Host           = '127.0.0.1'      # use 0.0.0.0 + ApiKeyFile to serve other machines on the LAN
     Port           = 8080
     CtxSize        = 196608           # 192K tokens (<200K; model native max: 1,048,576). 400000 also works, slower
-    Parallel       = 1                # one request at a time: agents queue (sequential)
+    Parallel       = 2                # 2026-12-19: 2 slots, so a Mattermost request is not stuck behind a cron job's call
+    KvUnified      = $true            # one shared 192K KV pool: each slot may use the whole context (sum of both <= 192K)
     Batch          = 2048             # -b  } 2048/2048 doubles prompt speed here (PCIe-bound expert copies),
     UBatch         = 2048             # -ub }  costs ~3 tok/s generation (PCIe Gen3); 1024 = balanced. See docs\llama-tuning.md
     FlashAttn      = 'on'
@@ -23,7 +24,9 @@
     Numa           = $null            # e.g. 'distribute' (dual-socket); measured: see docs\llama-tuning.md
     CacheRamMiB    = 8192             # host-RAM prompt cache: fast switching between agents. 2026-12-17: llama-server holds 15.8 GB private RAM right after load,
                                       # so 16384 could reach ~35 GB and, with Docker's WSL VM, the 84 GB commit limit (bad_alloc seen on the 3090, docs\operations.md #27)
-    ReasoningEffort= 'high'           # off | low | high | xhigh (model card numbers use xhigh)
+    ReasoningEffort= 'high'           # off | low | high | xhigh (model card numbers use xhigh; 'medium' is rejected with HTTP 400)
+    ReasoningBudget= 8192             # hard cap on thinking tokens per reply (-1 = none). 2026-12-19: p90 of replies was 7.4K tokens,
+                                      # p99 17.6K (12 min); capping at 8K saves ~15% of generation time. See docs\llama-tuning.md
     SpecType       = $null            # 'draft-mtp' = MTP speculative decoding (only if faster here)
     SpecDraftNMax  = 3
     ApiKeyFile     = $null            # e.g. config\llama\api-keys.local.txt (gitignored)

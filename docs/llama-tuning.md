@@ -5,6 +5,28 @@
 - sinh chữ 19,5 tok/s (prompt ngắn), đọc prompt 17K token ở 1.019 tok/s, sinh chữ sau đó 22,5 tok/s;
 - RAM riêng của llama-server ngay sau khi nạp là **15,8 GB**, cao hơn nhiều so với 6–7 GB đo ngày 9/12. Vì vậy `--cache-ram` hạ từ 16384 xuống **8192**: tổng tối đa khoảng 24 GB, ngang mức của 3090 sau lần sửa ở mục 27 `docs\operations.md`.
 
+## 2 slot, giới hạn suy nghĩ, lịch cron (đổi ngày 2026-12-19)
+Từ khi có thêm người dùng trên Mattermost (2 đồng nghiệp), yêu cầu phải chờ lâu. Ví dụ: caption CAV Studio gửi lúc 16:34 ngày 18/12 chờ 44 phút, vì trùng lúc `quet-xu-huong` đang chạy. Nguyên nhân là xếp hàng, không phải tốc độ sinh token.
+
+**Số đo của một ngày đầy đủ** (log 17/12 16:20 → 18/12 15:17, script phân tích `print_timing`):
+- llama bận khoảng 10 giờ: **85% thời gian là sinh chữ**, 15% là đọc prompt;
+- phần lớn chữ sinh ra là suy nghĩ (reasoning). Theo `state.db`, việc cron của researcher có 1,45 triệu ký tự suy nghĩ so với 25 nghìn ký tự trả lời; coder 557 nghìn so với 9 nghìn; lead (đã để `low`) 196 nghìn so với 9 nghìn;
+- số token sinh ra mỗi lượt: trung vị 763, p90 7.416, p99 17.580. Có lượt lead (mức `low`) suy nghĩ 18.751 token, mất 12 phút. Vậy `low` không phải giới hạn cứng;
+- tốc độ sinh chữ không đổi theo độ dài context (25,5–25,8 tok/s từ 0 đến 80K), nên giới hạn nằm ở expert chạy trên CPU và PCIe, không phải context.
+
+**Đã đổi:**
+
+| Thay đổi | Ở đâu | Kết quả đo |
+|---|---|---|
+| `Parallel = 2`, `KvUnified = $true` (`--kv-unified`) | profile 4060 Ti | `n_slots = 2, n_ctx_slot = 196608`: mỗi slot dùng được trọn 192K, miễn tổng hai slot ≤ 192K. VRAM 15,1 GB, như cũ. Khi cả hai slot cùng sinh chữ: **18,0 tok/s mỗi slot** (trung vị 12 lượt), tổng khoảng 36 tok/s, so với 25,6 khi chỉ có một |
+| `ReasoningBudget = 8192` (`--reasoning-budget`) | profile 4060 Ti | Giới hạn cứng phần suy nghĩ của mỗi câu trả lời; hết ngân sách thì model trả lời luôn. Ước tính từ log: chạm 9,5% số lượt, bớt khoảng 15% thời gian sinh chữ (4096 thì bớt 37% nhưng chạm 18% số lượt). Thử với `thinking_budget_tokens: 48`: phần suy nghĩ dừng ở 138 ký tự, câu trả lời vẫn đủ |
+| `quet-xu-huong` chỉ chạy 00:15 và 04:15 (trước: mỗi 4 giờ, cả ban ngày) | `install\09-team-schedule.ps1` | Ban ngày để dành cho yêu cầu trên Mattermost |
+| Mức suy nghĩ `low` cho `quet-xu-huong`, `giu-nhip-ngay`, `so-lieu-ngay` (trường `e` của từng việc) | `install\09-team-schedule.ps1` | Câu hỏi thử: `low` sinh 508 token (865 ký tự suy nghĩ) |
+
+- Llama chỉ nhận `low`, `high`, `xhigh` (và tắt); `medium` bị từ chối với lỗi 400 (`reasoning_effort "medium" is not supported by the chat template`). Đừng đặt `medium` cho profile hay việc cron nào.
+- Mặt trái của 2 slot: khi một slot đang đọc một prompt dài (ví dụ 40K token sau khi khởi động lại), slot kia chỉ nhích được một token mỗi bước (khoảng 3–4 giây). Dù vậy vẫn hơn phải chờ trọn lượt của việc khác.
+- Quay lại như cũ: `Parallel = 1`, `KvUnified = $false`, `ReasoningBudget = -1`, rồi `scripts\restart-llama.bat`.
+
 ## RTX 4060 Ti: IQ3_XXS → Q3_K_XXS (đổi ngày 2026-12-18)
 Chủ máy chọn **Q3_K_XXS** (bản K của GSQ-RCO): phần nằm trên GPU 12,96 GB, so với 14,03 GB của IQ3_XXS. `--fit` dùng chỗ VRAM dư này để đưa thêm expert lên GPU, nên VRAM vẫn gần đầy (giữ lại 1 GB theo `FitTargetMiB`) nhưng ít expert phải chạy trên CPU hơn. Số đo lấy từ log của việc thật (`print_timing` của llama-server): prompt từ 2.000 token mới trở lên, câu trả lời từ 200 token trở lên.
 

@@ -47,6 +47,7 @@ Dựng một team AI agent chạy hoàn toàn trên máy này. Các agent làm v
 
 **Phục vụ nhiều agent trên một GPU**
 - **Một llama-server, 1 slot (`--parallel 1`), prompt cache lớn trong RAM** (đã chọn): agent nào gửi trước được xử lý trước, agent sau xếp hàng. Mỗi lượt được trọn context 192K. Prompt cache (`--cache-ram`) giữ lại phần đã xử lý của từng agent, để chuyển qua lại giữa các agent không phải đọc lại từ đầu.
+  - **Từ 2026-12-19: 2 slot (`--parallel 2 --kv-unified`)**. Tin trên Mattermost không còn phải chờ trọn lượt của việc cron. Hai slot dùng chung một vùng KV 192K, nên mỗi lượt vẫn có thể dùng trọn 192K. Số đo: `docs\llama-tuning.md`.
 - Nhiều slot song song: chia nhỏ context và tốc độ; chủ máy đã nói không chạy song song.
 - Mỗi agent một server: không đủ VRAM.
 
@@ -94,7 +95,7 @@ runtime\ models\ logs\   (không đưa lên git)
 | `operator` → **Điều khiển máy** | Thao tác app Windows bằng chuột/bàn phím thật | Windows-MCP, computer_use |
 
 - Cả 4 agent dùng provider `llamacpp` → `http://127.0.0.1:8080/v1`, model `qwen4-35b-a3b`, `context_length: 196608`. Vision qua cùng endpoint. Đổi một agent sang AI cloud chỉ cần sửa `model`/`provider` trong config của agent đó và điền API key vào `.env` của agent đó.
-- Tuần tự: llama-server chỉ có 1 slot; `delegation.max_concurrent_children: 1`.
+- Tuần tự: llama-server chỉ có 1 slot (2 slot từ 2026-12-19); `delegation.max_concurrent_children: 1`.
 - Một gateway Hermes chung (multiplex) chạy cả 4 agent. Mỗi agent dùng **một bot token Mattermost riêng**. Chủ máy tạo 4 bot trong Mattermost và điền token sau; cho tới lúc đó gateway để tắt.
 - Chỉ chủ máy được ra lệnh (`MATTERMOST_ALLOWED_USERS`); một kênh chung "ai-team" cho cả team.
 
