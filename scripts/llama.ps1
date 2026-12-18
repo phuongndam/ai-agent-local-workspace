@@ -1,4 +1,4 @@
-# Control script behind the *.bat files. Actions:
+﻿# Control script behind the *.bat files. Actions:
 #   start    open a new console window running llama-server, wait until /health is OK
 #   serve    (used by start) run llama-server in the current window
 #   stop     graceful stop (Ctrl+C), force-kill after a timeout
@@ -237,7 +237,8 @@ function Invoke-Start {
 
 function Invoke-Serve {
     Assert-Installed
-    $Host.UI.RawUI.WindowTitle = "LLAMA-SERVER $($P.Alias) :$($P.Port)"
+    # 2026-12-17/18: closed or killed by hand, the watchdog brought the whole team back within 5 minutes.
+    $Host.UI.RawUI.WindowTitle = "LLAMA-SERVER $($P.Alias) :$($P.Port) | đóng cửa sổ = watchdog bật lại sau 5 phút; tắt hẳn: scripts\kill-all-ai.bat"
     $log = Join-Path $LogDir ("llama-server-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
     $a = Get-ServerArgs $log
     Write-Info "LLAMA-SERVER  (close with scripts\stop-llama.bat, Ctrl+C, or scripts\kill-llama.bat)" 'White'

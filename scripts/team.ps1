@@ -1,14 +1,23 @@
-# Control script for the Hermes agent team. Actions:
+﻿# Control script for the Hermes agent team. Actions:
 #   start   make sure llama-server is up, then open the HERMES-TEAM window (one gateway for all 4 agents)
 #   run     (used by start) run the gateway in the current window
 #   stop    stop the gateway (graceful, then force)
+#   off     the owner's "turn the AI team off / free VRAM": pause the watchdog now, then after -DelaySeconds
+#           stop llama-server + gateway + MCP (llama.ps1 -Action killall) and post [XONG] to ~ai-team as ai-lead
+#           (-ReplyTo <post id> puts it in that thread). Returns at once, so ai-lead can run it on itself.
+#           -DryRun: pause nothing, kill nothing, post nothing; log what would happen to logs\team-off.log.
 #   status  gateway + agents + kanban board
 #   chat    open an interactive chat with one agent: -Agent lead|content|researcher|sales|coder|operator
 param(
-    [ValidateSet('start', 'run', 'stop', 'status', 'chat')]
+    [ValidateSet('start', 'run', 'stop', 'off', 'off-now', 'status', 'chat')]
     [string]$Action = 'status',
     [ValidateSet('lead', 'default', 'content', 'researcher', 'sales', 'coder', 'operator')]
-    [string]$Agent = 'lead'
+    [string]$Agent = 'lead',
+    [ValidateRange(0, 600)]
+    [int]$DelaySeconds = 20,
+    [ValidatePattern('^[a-z0-9]{0,32}$')]
+    [string]$ReplyTo = '',
+    [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path $PSScriptRoot -Parent
@@ -41,6 +50,36 @@ function Test-Llama {
     try { return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:8080/health').StatusCode -eq 200 } catch { return $false }
 }
 
+$PausedFlag = Join-Path $Root 'runtime\team.paused'   # while it exists the watchdog leaves the team off
+$OffLog = Join-Path $Root 'logs\team-off.log'
+function Write-OffLog([string]$Message) {
+    New-Item -ItemType Directory -Force (Split-Path $OffLog) | Out-Null
+    Add-Content -Path $OffLog -Value ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $Message) -Encoding UTF8
+}
+# KEY=VALUE pairs from the gitignored config\hermes\mattermost.local.env. Tokens are never printed or logged.
+function Get-MattermostEnv {
+    $kv = @{}
+    $file = Join-Path $Root 'config\hermes\mattermost.local.env'
+    if (Test-Path $file) {
+        foreach ($line in Get-Content $file -Encoding UTF8) {
+            if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*?)\s*$') { $kv[$Matches[1]] = $Matches[2].Trim('"', "'") }
+        }
+    }
+    $kv
+}
+function Invoke-Mattermost([hashtable]$Mm, [string]$Method, [string]$Path, $Body = $null) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $req = @{
+        Method = $Method; Uri = $Mm['MATTERMOST_URL'].TrimEnd('/') + $Path; TimeoutSec = 30; UseBasicParsing = $true
+        Headers = @{ Authorization = 'Bearer ' + $Mm['LEAD_TOKEN'] }
+    }
+    if ($null -ne $Body) {
+        $req.Body = [Text.Encoding]::UTF8.GetBytes(($Body | ConvertTo-Json -Compress))
+        $req.ContentType = 'application/json; charset=utf-8'
+    }
+    Invoke-RestMethod @req
+}
+
 switch ($Action) {
     'start' {
         Remove-Item (Join-Path (Split-Path $PSScriptRoot -Parent) 'runtime\team.paused') -ErrorAction SilentlyContinue   # resume the 24/7 watchdog
@@ -59,8 +98,71 @@ switch ($Action) {
         }
         Invoke-Hermes gateway list
     }
+    'off' {
+        # The shutdown runs in a process WMI starts (child of WmiPrvSE, outside this process tree and any job object):
+        # ai-lead runs this from its own terminal tool, and killall then takes down the gateway with its whole tree.
+        $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"",
+            '-Action', 'off-now', '-DelaySeconds', $DelaySeconds)
+        if ($ReplyTo) { $argList += @('-ReplyTo', $ReplyTo) }
+        if ($DryRun) { $argList += '-DryRun' }
+        $cmd = '"' + (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') + '" ' + ($argList -join ' ')
+        if (-not $DryRun) { New-Item -ItemType File -Force $PausedFlag | Out-Null }   # from now on the watchdog leaves the team off
+        $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
+        $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+            CommandLine = $cmd; CurrentDirectory = $Root; ProcessStartupInformation = $startup }
+        if ($r.ReturnValue -ne 0) { throw "Could not start the shutdown process (Win32_Process.Create returned $($r.ReturnValue))." }
+        $tag = if ($DryRun) { ' (DRY RUN: nothing is paused, stopped or posted)' } else { '' }
+        Write-OffLog ("off requested{0}: shutdown process PID {1} in {2} s, reply-to '{3}'" -f $tag, $r.ProcessId, $DelaySeconds, $ReplyTo)
+        Write-Host ("AI team turns off in {0} s{1}: llama-server, the Hermes gateway (all 6 agents), MCP servers, agent browsers." -f $DelaySeconds, $tag) -ForegroundColor Yellow
+        Write-Host 'The watchdog is paused, so nothing restarts by itself. ai-lead posts [XONG] to ~ai-team when it is done.' -ForegroundColor Yellow
+        Write-Host 'Cancel before then, or turn back on later: scripts\start-team.bat' -ForegroundColor Yellow
+    }
+    'off-now' {
+        Start-Sleep -Seconds $DelaySeconds
+        if (-not $DryRun -and -not (Test-Path $PausedFlag)) {
+            Write-OffLog 'runtime\team.paused is gone (start-team.bat during the delay?): shutdown cancelled.'
+            return
+        }
+        if ($DryRun) {
+            foreach ($p in Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'llama-server.exe' -or ($_.CommandLine -and $_.CommandLine -match 'hermes(\.exe)?["\s]+.*gateway') }) {
+                Write-OffLog ('DRY RUN: llama.ps1 -Action killall would stop {0} PID {1}' -f $p.Name, $p.ProcessId)
+            }
+        } else {
+            Write-OffLog 'stopping: llama.ps1 -Action killall'
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'llama.ps1') -Action killall *>&1 |
+                ForEach-Object { "$_" } | Out-File -FilePath $OffLog -Append -Encoding utf8
+        }
+        $vram = 'không đọc được'
+        try {
+            $q = @(& nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits)[0] -split ','
+            $vram = '{0} / {1} MiB' -f $q[0].Trim(), $q[1].Trim()
+        } catch { }
+        $mm = Get-MattermostEnv
+        if (-not $mm['MATTERMOST_URL'] -or -not $mm['LEAD_TOKEN'] -or -not $mm['MATTERMOST_TEAM_CHANNEL']) {
+            Write-OffLog 'mattermost.local.env lacks MATTERMOST_URL / LEAD_TOKEN / MATTERMOST_TEAM_CHANNEL: no [XONG] posted.'
+            return
+        }
+        $owner = if ($mm['OWNER_USERNAME']) { '@' + $mm['OWNER_USERNAME'] } else { '' }
+        $what = if ($DryRun) { '(chạy thử, chưa tắt gì)' } else { 'llama-server, gateway của 6 agent và các tiến trình MCP đã dừng.' }
+        $message = "[XONG] $owner Đã tắt AI team: $what VRAM đang dùng: $vram. Watchdog đang tạm dừng nên team **không** tự bật lại. " +
+            'Bật lại: bấm đúp `scripts\start-team.bat` trên máy.'
+        $post = @{ channel_id = $mm['MATTERMOST_TEAM_CHANNEL']; message = $message }
+        if ($ReplyTo) { $post.root_id = $ReplyTo }
+        try {
+            if ($DryRun) {
+                $me = Invoke-Mattermost $mm 'GET' '/api/v4/users/me'
+                $shown = if ($owner) { $message.Replace($owner, '@OWNER') } else { $message }
+                Write-OffLog ("DRY RUN: token OK for @{0}; would post to channel {1}, root '{2}': {3}" -f $me.username, $post.channel_id, $ReplyTo, $shown)
+            } else {
+                $r = Invoke-Mattermost $mm 'POST' '/api/v4/posts' $post
+                Write-OffLog ("posted [XONG] as ai-lead: post {0}" -f $r.id)
+            }
+        } catch {
+            Write-OffLog ("Mattermost call failed: {0}" -f $_.Exception.Message)
+        }
+    }
     'run' {
-        $Host.UI.RawUI.WindowTitle = 'HERMES-TEAM gateway (lead, content, researcher, sales, coder, operator)'
+        $Host.UI.RawUI.WindowTitle = 'HERMES-TEAM gateway (6 agent) | đóng cửa sổ = watchdog bật lại sau 5 phút; tắt hẳn: scripts\kill-all-ai.bat'
         Write-Host 'HERMES-TEAM gateway. Stop with scripts\stop-team.bat or Ctrl+C.' -ForegroundColor White
         & $HermesExe gateway run
         if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1073741510) {
