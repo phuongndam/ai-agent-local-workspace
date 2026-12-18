@@ -2,7 +2,8 @@
 # Returned as a hashtable; scripts\llama.ps1 turns it into command-line flags.
 # Per-machine overrides: config\machine.local.ps1 (see config\machine.local.ps1.example)
 @{
-    Quant          = 'IQ3_XXS'        # IQ2_S | Q2_K_XL | IQ3_XXS | IQ3_S  (see install\02-download-model.ps1)
+    Quant          = 'Q3_K_XXS'       # IQ2_S | Q2_K_XL | IQ3_XXS | IQ3_S | Q3_K_XXS | Q3_K ... (see install\02-download-model.ps1)
+                                      # 2026-12-18: Q3_K_XXS (12.96 GB on GPU vs 14.03 for IQ3_XXS) leaves fewer experts on the CPU
     Vision         = $true            # load mmproj -> image + text input
     Alias          = 'qwen4-35b-a3b'  # model name clients use
     Host           = '127.0.0.1'      # use 0.0.0.0 + ApiKeyFile to serve other machines on the LAN

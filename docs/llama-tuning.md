@@ -5,6 +5,23 @@
 - sinh chữ 19,5 tok/s (prompt ngắn), đọc prompt 17K token ở 1.019 tok/s, sinh chữ sau đó 22,5 tok/s;
 - RAM riêng của llama-server ngay sau khi nạp là **15,8 GB**, cao hơn nhiều so với 6–7 GB đo ngày 9/12. Vì vậy `--cache-ram` hạ từ 16384 xuống **8192**: tổng tối đa khoảng 24 GB, ngang mức của 3090 sau lần sửa ở mục 27 `docs\operations.md`.
 
+## RTX 4060 Ti: IQ3_XXS → Q3_K_XXS (đổi ngày 2026-12-18)
+Chủ máy chọn **Q3_K_XXS** (bản K của GSQ-RCO): phần nằm trên GPU 12,96 GB, so với 14,03 GB của IQ3_XXS. `--fit` dùng chỗ VRAM dư này để đưa thêm expert lên GPU, nên VRAM vẫn gần đầy (giữ lại 1 GB theo `FitTargetMiB`) nhưng ít expert phải chạy trên CPU hơn. Số đo lấy từ log của việc thật (`print_timing` của llama-server): prompt từ 2.000 token mới trở lên, câu trả lời từ 200 token trở lên.
+
+| | IQ3_XXS (17/12 16:20 → 18/12 17:56) | Q3_K_XXS (18/12 17:56 → 18:21) |
+|---|---|---|
+| File model | 15,54 GB | 14,46 GB |
+| VRAM cả card | 15,4–15,9 / 16,4 GB | 15,2–15,3 / 16,4 GB |
+| Sinh chữ (trung vị) | 23,2 tok/s (261 lượt) | **25,1 tok/s** (8 lượt), +8% |
+| Đọc prompt (trung vị) | 515 tok/s (192 lượt) | **618 tok/s** (6 lượt), +20% |
+| Bài thử của team (`scripts\eval_llama.py`) | 9/9 | 9/9 (vision: chạy riêng với `--image`) |
+| Điểm benchmark của ISTA-DASLab (so với model gốc) | 100,2% (5 bài) | 96,9% (4 bài) |
+| Nạp model | 25 giây | 65 giây (lần đầu, file chưa có trong cache của Windows) |
+
+- Mẫu của Q3_K_XXS còn ít và đo trong lúc job Quinray đang chạy, nên cần xem lại sau vài ngày: `python -I <script>` đọc `logs\llama-server-*.log` (cách tính như bảng trên).
+- Quay lại IQ3_XXS: đặt `Quant = 'IQ3_XXS'` trong `config\llama\profile-rtx4060ti-16gb.ps1`, rồi `scripts\restart-llama.bat`. Cả hai file đều đã có trong `models\`.
+- Muốn VRAM trống hẳn thêm (cho Parsec, game, phần mềm đồ hoạ) thì tăng `FitTargetMiB` (ví dụ 2048). Đổi lại, nhiều expert hơn phải chạy trên CPU và model chậm hơn.
+
 Đo ngày 2026-12-09, llama.cpp b13091 (CUDA 13.5), Qwen4-35B-A3B GSQ-RCO **IQ3_XXS**, n-gram BF16, mmproj trên GPU, `--parallel 1`. Context hiện tại: **196.608 token (192K)**. Các số đo ban đầu dùng 400K.
 
 Máy: RTX 4060 Ti 16GB (**PCIe Gen3 x8** từ 2026-12-09, trước đó Gen2), 2× Xeon E5-2680 v2 (không AVX2), 80GB DDR3-1066.

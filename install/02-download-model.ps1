@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File install\02-download-model.ps1
 #   powershell -ExecutionPolicy Bypass -File install\02-download-model.ps1 -Quant IQ2_S -Ngram Q8_0
 param(
-    [ValidateSet("IQ2_S","Q2_K_XL","IQ3_XXS","IQ3_S")][string]$Quant = "IQ3_XXS",
+    [ValidateSet("IQ2_S","Q2_K_XL","IQ3_XXS","IQ3_S","Q3_K_XXS","Q3_K","Q3_K_XL","Q4_K_S")][string]$Quant = "IQ3_XXS",
     [ValidateSet("BF16","Q8_0")][string]$Ngram = "BF16",
     [string]$Repo = "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
 )
