@@ -9,7 +9,7 @@
 //   window.STUDIO = { width, height, fps, duration, ready /* Promise|bool */, seek(t) /* draw time t (s), may return a Promise */ }
 // The page folder is served at "/", and this studio's node_modules at "/_studio/" (three: /_studio/three/build/three.module.js).
 // Time is stepped exactly (no real-time recording), so slow software WebGL still gives a smooth video.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -20,6 +20,24 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHROME = [process.env.STUDIO_CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(p => p && existsSync(p));
 const FFMPEG = process.env.STUDIO_FFMPEG || 'ffmpeg';
+
+// NVENC on the side GPU: with two NVIDIA cards the one with the most VRAM runs the model (scripts\llama.ps1 pins it),
+// so encoding goes to the smallest one. One card only -> CPU libx264, the model's VRAM stays untouched.
+// STUDIO_GPU_INDEX=<n> forces a card (nvidia-smi index), STUDIO_GPU_INDEX=none forces libx264.
+function sideGpuIndex() {
+  const forced = process.env.STUDIO_GPU_INDEX;
+  if (forced) return forced === 'none' ? null : forced;
+  try {
+    const rows = execFileSync('nvidia-smi', ['--query-gpu=index,memory.total', '--format=csv,noheader,nounits'],
+      { encoding: 'utf8', timeout: 10000 }).trim().split(/\r?\n/).map(l => l.split(',').map(s => s.trim()));
+    if (rows.length < 2) return null;
+    return rows.sort((x, y) => Number(x[1]) - Number(y[1]))[0][0];
+  } catch { return null; }
+}
+function encoderArgs(gpu) {
+  if (gpu === null) return ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18'];
+  return ['-c:v', 'h264_nvenc', '-gpu', String(gpu), '-preset', 'p5', '-tune', 'hq', '-rc', 'vbr', '-cq', '19', '-b:v', '0'];
+}
 
 function parseArgs(argv) {
   const a = { _: [] };
@@ -109,9 +127,13 @@ async function main() {
     await p.evaluate(async () => { await window.STUDIO.ready; });
 
     const silent = a.voice || a.music ? out.replace(/\.mp4$/i, '') + '.video.mp4' : out;
+    const encGpu = sideGpuIndex();
+    console.log(encGpu === null ? 'encoder: libx264 (CPU)' : `encoder: h264_nvenc on GPU ${encGpu}`);
     const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps),
-      '-movflags', '+faststart', silent], { stdio: ['pipe', 'ignore', 'pipe'] });
+      ...encoderArgs(encGpu), '-pix_fmt', 'yuv420p', '-r', String(fps),
+      '-movflags', '+faststart', silent],
+      // PCI_BUS_ID: NVENC's -gpu then counts cards in the same order as nvidia-smi's index
+      { stdio: ['pipe', 'ignore', 'pipe'], env: { ...process.env, CUDA_DEVICE_ORDER: 'PCI_BUS_ID' } });
     let ffErr = '';
     ff.stderr.on('data', d => { ffErr += d; });
     const ffDone = new Promise((res, rej) => ff.on('close', c => c === 0 ? res() : rej(new Error('ffmpeg: ' + ffErr.trim()))));

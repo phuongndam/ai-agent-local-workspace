@@ -7,19 +7,25 @@ function Get-LlamaProfile {
     $local = Join-Path $Root 'config\machine.local.ps1'
     if (Test-Path $local) { . $local }
 
+    # The model runs on the NVIDIA card with the most VRAM; a second, smaller card (display, side jobs) is left
+    # alone: scripts\llama.ps1 pins llama-server to this card's UUID with CUDA_VISIBLE_DEVICES.
+    $gpu = $null
+    try {
+        $gpu = @(& nvidia-smi --query-gpu=index,uuid,name,memory.total --format=csv,noheader,nounits 2>$null |
+            ForEach-Object { $f = "$_" -split ',\s*'; if ($f.Count -ge 4) { [pscustomobject]@{ Index = $f[0]; Uuid = $f[1]; Name = $f[2]; MiB = [int]$f[3] } } } |
+            Sort-Object MiB -Descending)[0]
+    } catch { }
+
     $name = $LlamaProfileName
     if (-not $name) {
-        $vram = 0
-        try {
-            $line = & nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>$null | Select-Object -First 1
-            $vram = [int]("$line".Trim())
-        } catch { }
+        $vram = if ($gpu) { $gpu.MiB } else { 0 }
         if ($vram -ge 23000) { $name = 'rtx3090-24gb' } else { $name = 'rtx4060ti-16gb' }
     }
     $file = Join-Path $Root "config\llama\profile-$name.ps1"
     if (-not (Test-Path $file)) { throw "Profile not found: $file" }
     $P = & $file
     $P['Name'] = $name
+    if ($gpu) { $P['GpuUuid'] = $gpu.Uuid; $P['GpuName'] = $gpu.Name }
     if ($LlamaOverrides) { foreach ($k in $LlamaOverrides.Keys) { $P[$k] = $LlamaOverrides[$k] } }
 
     $modelDir = Join-Path $Root 'models\Qwen4-35B-A3B-GSQ-RCO'

@@ -134,7 +134,9 @@ switch ($Action) {
         }
         $vram = 'không đọc được'
         try {
-            $q = @(& nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits)[0] -split ','
+            # the model's card = the one with the most VRAM (a second, smaller card may drive the display)
+            $q = @(& nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits |
+                Sort-Object { [int](("$_" -split ',')[1]) } -Descending)[0] -split ','
             $vram = '{0} / {1} MiB' -f $q[0].Trim(), $q[1].Trim()
         } catch { }
         $mm = Get-MattermostEnv

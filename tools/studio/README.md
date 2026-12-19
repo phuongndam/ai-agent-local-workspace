@@ -6,6 +6,7 @@ Làm video dọc (Reels, 9:16) từ một trang HTML / three.js, thêm giọng �
 - **Nhạc nền:** `audio\music.py`, nhạc tạo bằng thuật toán (không model, không bản quyền của ai), cùng `--seed` ra cùng bản nhạc.
 
 GPU đã dành cho model chính (llama), nên xưởng chỉ dùng CPU. Video 15 giây mất khoảng 2–5 phút.
+Khi máy có thêm card NVIDIA thứ hai (`docs\van-hanh-24-7.md`, mục 5), `render.mjs` tự mã hoá MP4 bằng NVENC trên card ít VRAM nhất, không đụng tới card chạy model. Ép chọn: `STUDIO_GPU_INDEX=<số thứ tự trong nvidia-smi>`; buộc dùng CPU: `STUDIO_GPU_INDEX=none`.
 
 ## Cài đặt (đã cài, chạy lại khi chuyển máy)
 `powershell -ExecutionPolicy Bypass -File F:\AI-local-workspace\tools\studio\setup.ps1`
@@ -16,6 +17,7 @@ GPU đã dành cho model chính (llama), nên xưởng chỉ dùng CPU. Video 15
 | `reel-threejs` | Cảnh 3D, đồ hoạ minh hoạ, mô phỏng, trình chiếu ý tưởng | Sửa `SCRIPT` hoặc viết lại phần three.js |
 | `slideshow` | Video công thức / hướng dẫn từng bước từ ảnh tĩnh (ví dụ ảnh AI tạo bằng `cms op=media.generate`) | Zoom chậm (Ken Burns), nhãn STEP, chữ, CTA. Tải ảnh về cạnh `index.html` (`curl -o slide1.jpg <url ảnh của media>`), mỗi ảnh một bước. 18 giây render khoảng 4 phút |
 | `motion2d` | Video giải thích dạng đồ hoạ 2D: chữ động, thẻ từng bước, biểu đồ, một con số lớn | SVG + d3 + anime.js + CSS. Bỏ cảnh nào thì xoá mục đó trong `SCRIPT`. Số liệu mẫu ghi "Example": phải thay bằng số có nguồn |
+| `skit` | Video hài / skit: cảnh đối thoại với bong bóng chữ + nhân vật SVG gốc (không nhân vật / thương hiệu bản quyền), có thể kèm ảnh AI mỗi cảnh | Sửa `SCRIPT.scenes` (nhân vật, lời thoại theo thời gian `at`) và `captions` khớp lời đọc. Nhân vật vẽ bằng SVG trong `charGroup` — muốn hình dạng khác thì vẽ lại; ảnh cảnh (`scene.img`) để file cạnh `index.html` (ảnh AI không chứa chữ). Lời thoại mẫu trong template là filler: phải thay |
 
 ### Chọn cách làm theo brief
 Team không quay được video thật. Brief viết "quay cận tay", "rót latte art", "time-lapse" thì làm bằng **ảnh AI + template `slideshow`**:
@@ -23,7 +25,7 @@ Team không quay được video thật. Brief viết "quay cận tay", "rót lat
 2. Giữ cùng phong cách giữa các ảnh: cùng ly, cùng ánh sáng, cùng góc máy. Ghi rõ trong mỗi prompt, ví dụ "same tall clear glass, warm morning light, dark wood counter, top-down 45° close-up".
 3. Chữ trên video (bước, mẹo) do template vẽ. Ảnh **không** chứa chữ.
 
-Brief dạng giải thích, so sánh, số liệu, mô phỏng, hoặc cột `dang` ghi **`Reel animation`**: làm video animation HTML (mục dưới). Hài / skit chưa có công cụ phù hợp: làm dạng trình chiếu ảnh AI kèm chữ thoại, hoặc báo ai-lead đổi sang bài khác.
+Brief dạng giải thích, so sánh, số liệu, mô phỏng, hoặc cột `dang` ghi **`Reel animation`**: làm video animation HTML (mục dưới). Hài / skit: dùng template `skit` (đối thoại + bong bóng chữ + nhân vật SVG gốc, kèm ảnh AI mỗi cảnh nếu brief cần); nếu skit cần nhân vật thật thì làm dạng trình chiếu ảnh AI kèm chữ thoại, hoặc báo ai-lead đổi sang bài khác.
 
 ## Video animation HTML (thể loại `Reel animation`, chủ máy duyệt 2026-12-14)
 ai-coder **lập trình** video: viết một trang HTML mà mọi hình ảnh là hàm của thời điểm `t`, rồi render như 5 bước dưới đây.

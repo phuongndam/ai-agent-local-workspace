@@ -53,6 +53,32 @@ Từ 11 đến 14/12 máy tắt đột ngột 4 lần. Lần nào cũng có Kern
 - **Card MSI có 3 đầu 8-pin:** không có đầu chính hay đầu phụ, phải cắm đủ cả 3. Mỗi đầu nên đi một cáp PCIe riêng từ bộ nguồn, không dùng một cáp có 2 đầu cho 2 ổ trên card. Tuyệt đối không cắm cáp CPU (EPS 4+4, ghi "CPU"): chân 12V và mát của nó đảo so với cáp PCIe. Không dùng đầu chuyển từ Molex hay SATA.
 - **Bộ nguồn:** RTX 3090 (370 W, kèm những cú vọt rất ngắn cao hơn nhiều), 2 Xeon (~230 W), bo mạch, RAM và ổ đĩa (~100 W). Nên dùng bộ nguồn tốt khoảng 1000 W, thấp nhất 850 W loại đời mới.
 
-## 5. Nên có thêm
+## 5. Lắp card đồ hoạ thứ hai (màn hình + việc phụ)
+Mục đích: RTX 4060 Ti chỉ chạy model; card thứ hai lo xuất màn hình, app thường ngày, Parsec và việc phụ (mã hoá video của xưởng video).
+
+**Chọn card:**
+- Phải là **đời Turing trở lên**: GTX 1650, T400, T600, T1000, RTX A400, RTX 3050... **Không dùng** GTX 9xx, GTX 10xx hay Quadro P/M. Windows dùng chung một driver NVIDIA cho cả hai card, mà driver đang cài (621.47) không còn hỗ trợ các đời đó (NVIDIA dừng sau nhánh 580). Bản llama.cpp (CUDA 13) cũng vậy.
+- Nên chọn loại **≤75 W không cần dây nguồn phụ**. Bộ nguồn hiện tại thừa sức.
+
+**Lắp:**
+1. Tắt team trước: nhắn ai-lead "tắt team", hoặc chạy `scripts\kill-all-ai.bat` (cả hai đều tạo `runtime\team.paused`, nên watchdog không bật lại giữa chừng). Rồi tắt máy, rút điện.
+2. Cắm card vào một khe PCIe còn trống mà tản nhiệt của 4060 Ti không che. Giữ nguyên 4060 Ti ở khe cũ.
+3. **Cắm màn hình vào card thứ hai**, rút dây màn hình khỏi 4060 Ti (nếu có).
+4. Vào BIOS (F2): **Advanced → North Bridge Configuration**, đặt tốc độ của khe mới là **Gen3**. Đây là chỗ anh đã chỉnh cho 4060 Ti. Nếu BIOS có mục chọn card hiển thị chính (Onboard / PCIe), chọn PCIe.
+5. Vào Windows. Kiểm tra `nvidia-smi`: phải thấy 2 card.
+6. Xoá `runtime\team.paused` rồi chạy `scripts\start-team.bat`.
+
+**Windows:**
+- **Settings → System → Display → Graphics**: ở mục mặc định (*Default settings* / *Default high performance GPU*) chọn **card thứ hai**. App nào được đặt riêng cho 4060 Ti thì đổi về card thứ hai.
+- Parsec: card đang xuất màn hình sẽ mã hoá hình. Nếu Parsec có mục chọn GPU cho host, chọn card thứ hai.
+
+**Phần mềm tự xử lý (đã sửa sẵn ngày 2026-12-19):**
+- llama-server chỉ dùng card **nhiều VRAM nhất** (`CUDA_VISIBLE_DEVICES` = UUID của card đó, `scripts\llama.ps1`), nên không bị `--fit` chia sang card nhỏ.
+- Xưởng video (`tools\studio\render.mjs`) tự mã hoá MP4 bằng NVENC trên card **ít VRAM nhất** khi máy có từ 2 card NVIDIA trở lên. Có 1 card thì vẫn dùng CPU như cũ.
+- Báo VRAM khi tắt team và chọn profile llama đều đọc card nhiều VRAM nhất.
+
+Sau khi lắp, nhờ Claude kiểm tra: VRAM của 4060 Ti khi không còn xuất màn hình. Nếu dư ra, có thể hạ `FitTargetMiB` (đang 1024) để đưa thêm expert lên GPU.
+
+## 6. Nên có thêm
 - **UPS** (bộ lưu điện) khoảng 1000–1500 VA, nếu chỗ đặt máy hay mất điện. Lần tắt máy lúc 13:19 ngày 11/12 không có màn hình xanh và không có lỗi phần cứng, giống mất điện hoặc treo cứng.
 - Theo dõi: mở `logs\watchdog.log` xem lần cuối team được bật lại. Kênh ~ai-team mỗi ngày có tin số liệu lúc 23:00 và tin bài lúc 05:30. Thiếu hai tin này là máy hoặc team có vấn đề.

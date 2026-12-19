@@ -244,6 +244,11 @@ function Invoke-Serve {
     $log = Join-Path $LogDir ("llama-server-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
     $a = Get-ServerArgs $log
     Write-Info "LLAMA-SERVER  (close with scripts\stop-llama.bat, Ctrl+C, or scripts\kill-llama.bat)" 'White'
+    if ($P.GpuUuid) {
+        # Only the model's card: with a second GPU (display, side jobs) --fit would otherwise spread layers over both.
+        $env:CUDA_VISIBLE_DEVICES = $P.GpuUuid
+        Write-Info "GPU  $($P.GpuName) ($($P.GpuUuid)) only" 'DarkGray'
+    }
     Write-Info "$($P.Exe) $($a -join ' ')" 'DarkGray'
     & $P.Exe @a
     $code = $LASTEXITCODE
