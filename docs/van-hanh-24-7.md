@@ -56,9 +56,11 @@ Từ 11 đến 14/12 máy tắt đột ngột 4 lần. Lần nào cũng có Kern
 ## 5. Lắp card đồ hoạ thứ hai (màn hình + việc phụ)
 Mục đích: RTX 4060 Ti chỉ chạy model; card thứ hai lo xuất màn hình, app thường ngày, Parsec và việc phụ (mã hoá video của xưởng video).
 
-**Chọn card:**
-- Phải là **đời Turing trở lên**: GTX 1650, T400, T600, T1000, RTX A400, RTX 3050... **Không dùng** GTX 9xx, GTX 10xx hay Quadro P/M. Windows dùng chung một driver NVIDIA cho cả hai card, mà driver đang cài (621.47) không còn hỗ trợ các đời đó (NVIDIA dừng sau nhánh 580). Bản llama.cpp (CUDA 13) cũng vậy.
-- Nên chọn loại **≤75 W không cần dây nguồn phụ**. Bộ nguồn hiện tại thừa sức.
+**Đang lắp (từ 2026-12-19): GTX 1050 Ti 4 GB** (đời Pascal, bus 03) xuất màn hình; RTX 4060 Ti (bus 04) chỉ chạy model.
+- Pascal chỉ được hỗ trợ tới nhánh driver **R580**. Windows dùng chung một driver cho cả hai card, nên máy giờ chạy driver **581.57** (trước là 621.47). **Đừng cập nhật driver lên nhánh 590 trở lên**: 1050 Ti sẽ mất driver, có thể mất luôn màn hình. Tắt tự cập nhật driver trong NVIDIA App, và để ý Windows Update.
+- llama.cpp b13091 (build CUDA 13.5) vẫn chạy trên driver 581 (CUDA 13.0) nhờ tương thích trong cùng CUDA 13. Khi nâng llama.cpp, giữ bản CUDA 13.x hoặc 12.x.
+- NVENC của ffmpeg 9.x đòi driver từ 610 trở lên, nên xưởng video vẫn mã hoá bằng CPU (tự thử NVENC, không được thì dùng libx264).
+- Card nên dùng nếu thay: **đời Turing trở lên** (GTX 1650, T400, T600, T1000, RTX A400, RTX 3050...), loại **≤75 W không cần dây nguồn phụ**. Khi đó có thể quay lại driver mới và dùng NVENC.
 
 **Lắp:**
 1. Tắt team trước: nhắn ai-lead "tắt team", hoặc chạy `scripts\kill-all-ai.bat` (cả hai đều tạo `runtime\team.paused`, nên watchdog không bật lại giữa chừng). Rồi tắt máy, rút điện.
@@ -74,10 +76,19 @@ Mục đích: RTX 4060 Ti chỉ chạy model; card thứ hai lo xuất màn hìn
 
 **Phần mềm tự xử lý (đã sửa sẵn ngày 2026-12-19):**
 - llama-server chỉ dùng card **nhiều VRAM nhất** (`CUDA_VISIBLE_DEVICES` = UUID của card đó, `scripts\llama.ps1`), nên không bị `--fit` chia sang card nhỏ.
-- Xưởng video (`tools\studio\render.mjs`) tự mã hoá MP4 bằng NVENC trên card **ít VRAM nhất** khi máy có từ 2 card NVIDIA trở lên. Có 1 card thì vẫn dùng CPU như cũ.
+- Xưởng video (`tools\studio\render.mjs`) thử NVENC trên card **ít VRAM nhất** khi máy có từ 2 card NVIDIA trở lên; NVENC không mở được (như với driver 581) hoặc chỉ có 1 card thì dùng CPU như cũ.
 - Báo VRAM khi tắt team và chọn profile llama đều đọc card nhiều VRAM nhất.
 
-Sau khi lắp, nhờ Claude kiểm tra: VRAM của 4060 Ti khi không còn xuất màn hình. Nếu dư ra, có thể hạ `FitTargetMiB` (đang 1024) để đưa thêm expert lên GPU.
+**Kiểm tra ngày 2026-12-19, sau khi lắp 1050 Ti:**
+- llama khởi động lúc 16:28, đúng lúc driver đang được thay, nên không lên được GPU (4060 Ti dùng 0 MiB) và sập ở yêu cầu đầu tiên. `/health` vẫn báo OK nên watchdog không biết. Bài học: **sau khi đổi driver, khởi động lại llama** và xem `nvidia-smi` thấy 4060 Ti đang dùng khoảng 15 GB.
+- Driver 581 báo VRAM trống ít hơn khoảng 1,1 GB ngay cả khi 4060 Ti để không, nên với `FitTargetMiB = 1024` thì `--fit` để khoảng 12 layer expert trên CPU, và sinh chữ chỉ được 21,5–22,4 tok/s. 4060 Ti không còn xuất màn hình, nên hạ xuống **256**: còn khoảng 9 layer trên CPU.
+
+| Đo lúc llama rảnh (16:50) | Trước (1 card, `FitTargetMiB` 1024) | Sau (1050 Ti xuất hình, 256) |
+|---|---|---|
+| VRAM 4060 Ti | 15,1–15,3 GB | 15,1 GB (chỉ có model) |
+| Sinh chữ, 1 yêu cầu | 25,6 tok/s | **27,2–28,7 tok/s** |
+| Sinh chữ, 2 yêu cầu cùng lúc | 18,0 + 18,0 tok/s | **19,5 + 19,9 tok/s** (tổng 38) |
+| Đọc prompt 27K token | 618–824 tok/s | **979 tok/s** |
 
 ## 6. Nên có thêm
 - **UPS** (bộ lưu điện) khoảng 1000–1500 VA, nếu chỗ đặt máy hay mất điện. Lần tắt máy lúc 13:19 ngày 11/12 không có màn hình xanh và không có lỗi phần cứng, giống mất điện hoặc treo cứng.

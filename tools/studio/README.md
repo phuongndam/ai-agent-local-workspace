@@ -6,7 +6,7 @@ Làm video dọc (Reels, 9:16) từ một trang HTML / three.js, thêm giọng �
 - **Nhạc nền:** `audio\music.py`, nhạc tạo bằng thuật toán (không model, không bản quyền của ai), cùng `--seed` ra cùng bản nhạc.
 
 GPU đã dành cho model chính (llama), nên xưởng chỉ dùng CPU. Video 15 giây mất khoảng 2–5 phút.
-Khi máy có thêm card NVIDIA thứ hai (`docs\van-hanh-24-7.md`, mục 5), `render.mjs` tự mã hoá MP4 bằng NVENC trên card ít VRAM nhất, không đụng tới card chạy model. Ép chọn: `STUDIO_GPU_INDEX=<số thứ tự trong nvidia-smi>`; buộc dùng CPU: `STUDIO_GPU_INDEX=none`.
+Khi máy có thêm card NVIDIA thứ hai (`docs\van-hanh-24-7.md`, mục 5), `render.mjs` thử mã hoá MP4 bằng NVENC trên card ít VRAM nhất, không đụng tới card chạy model. Nếu NVENC không mở được, nó tự dùng CPU. Hiện máy ở trường hợp này: GTX 1050 Ti buộc dùng driver 581, còn NVENC của ffmpeg 9.x đòi driver từ 610. Ép chọn: `STUDIO_GPU_INDEX=<số thứ tự trong nvidia-smi>`; buộc dùng CPU: `STUDIO_GPU_INDEX=none`.
 
 ## Cài đặt (đã cài, chạy lại khi chuyển máy)
 `powershell -ExecutionPolicy Bypass -File F:\AI-local-workspace\tools\studio\setup.ps1`

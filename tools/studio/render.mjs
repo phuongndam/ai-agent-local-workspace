@@ -9,7 +9,7 @@
 //   window.STUDIO = { width, height, fps, duration, ready /* Promise|bool */, seek(t) /* draw time t (s), may return a Promise */ }
 // The page folder is served at "/", and this studio's node_modules at "/_studio/" (three: /_studio/three/build/three.module.js).
 // Time is stepped exactly (no real-time recording), so slow software WebGL still gives a smooth video.
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFileSync, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -33,6 +33,16 @@ function sideGpuIndex() {
     if (rows.length < 2) return null;
     return rows.sort((x, y) => Number(x[1]) - Number(y[1]))[0][0];
   } catch { return null; }
+}
+// NVENC can still be unusable: ffmpeg 9.x needs driver >= 610, while a GTX 10xx keeps the machine on driver 581
+// (2026-12-19). A 1-frame test encode decides; on failure the video is encoded on the CPU as before.
+function nvencWorks(gpu) {
+  const r = spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=256x256:d=0.1',
+    '-frames:v', '1', '-c:v', 'h264_nvenc', '-gpu', String(gpu), '-f', 'null', '-'],
+    { encoding: 'utf8', timeout: 30000, env: { ...process.env, CUDA_DEVICE_ORDER: 'PCI_BUS_ID' } });
+  if (r.status === 0) return true;
+  console.log(`NVENC on GPU ${gpu} unavailable (${(r.stderr || r.error?.message || '').trim().split('\n')[0]}), using libx264`);
+  return false;
 }
 function encoderArgs(gpu) {
   if (gpu === null) return ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18'];
@@ -127,7 +137,8 @@ async function main() {
     await p.evaluate(async () => { await window.STUDIO.ready; });
 
     const silent = a.voice || a.music ? out.replace(/\.mp4$/i, '') + '.video.mp4' : out;
-    const encGpu = sideGpuIndex();
+    let encGpu = sideGpuIndex();
+    if (encGpu !== null && !nvencWorks(encGpu)) encGpu = null;
     console.log(encGpu === null ? 'encoder: libx264 (CPU)' : `encoder: h264_nvenc on GPU ${encGpu}`);
     const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
       ...encoderArgs(encGpu), '-pix_fmt', 'yuv420p', '-r', String(fps),

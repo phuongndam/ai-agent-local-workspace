@@ -18,7 +18,8 @@
     CacheTypeV     = 'q8_0'
     Ngl            = $null            # $null = let --fit decide (default: fit on)
     NCpuMoe        = $null            # $null = let --fit decide how many expert layers go to CPU RAM
-    FitTargetMiB   = 1024             # VRAM margin --fit leaves free (Windows desktop needs some)
+    FitTargetMiB   = 256              # VRAM margin --fit leaves free. Was 1024 while the desktop ran on this card; since 2026-12-19
+                                      # a GTX 1050 Ti drives the display, and driver 581 reports ~1.1 GB less free VRAM even when idle
     Threads        = 20               # physical cores (2 sockets x 10)
     ThreadsBatch   = 20
     Numa           = $null            # e.g. 'distribute' (dual-socket); measured: see docs\llama-tuning.md
