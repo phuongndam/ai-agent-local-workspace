@@ -13,6 +13,7 @@ Guide rules (2026-12-19): only addresses a business publishes itself, `source` =
 401 = key unknown or cut off, 403 = not allowed, 429 = over 600 calls an hour -> stop and report.
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -22,7 +23,7 @@ import urllib.parse
 import urllib.request
 
 BASE = "https://quinray.com/v1/share"
-JOB_FILE = r"F:\AI-local-workspace\runtime\jobs\quinray-prospects-canhphan.local.md"
+JOB_GLOB = r"F:\AI-local-workspace\runtime\jobs\quinray-*.local.md"  # gitignored; the newest code wins
 CODE_RE = re.compile(r"qsc_[A-Za-z0-9_\-]+")
 
 
@@ -32,8 +33,10 @@ def mask(text):
 
 def share_code():
     code = os.environ.get("QUINRAY_SHARE_CODE", "").strip()
-    if not code and os.path.exists(JOB_FILE):
-        found = re.findall(r"code=(qsc_[A-Za-z0-9_\-]+)", open(JOB_FILE, encoding="utf-8").read())
+    for path in sorted(glob.glob(JOB_GLOB), key=os.path.getmtime, reverse=True):
+        if code:
+            break
+        found = re.findall(r"code=(qsc_[A-Za-z0-9_\-]+)", open(path, encoding="utf-8-sig").read())
         code = found[-1] if found else ""
     if not code:
         sys.exit("NO_CODE: no share code in QUINRAY_SHARE_CODE or the local job file; ask the owner for a link")
