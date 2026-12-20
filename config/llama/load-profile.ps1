@@ -8,13 +8,15 @@ function Get-LlamaProfile {
     if (Test-Path $local) { . $local }
 
     # The model runs on the NVIDIA card with the most VRAM; a second, smaller card (display, side jobs) is left
-    # alone: scripts\llama.ps1 pins llama-server to this card's UUID with CUDA_VISIBLE_DEVICES.
-    $gpu = $null
+    # alone: scripts\llama.ps1 pins llama-server to this card's UUID with CUDA_VISIBLE_DEVICES. With the profile's
+    # UseAllGpus, every card is visible, biggest first (CUDA0 = the big card, --fit-target lists margins in that order).
+    $gpus = @()
     try {
-        $gpu = @(& nvidia-smi --query-gpu=index,uuid,name,memory.total --format=csv,noheader,nounits 2>$null |
+        $gpus = @(& nvidia-smi --query-gpu=index,uuid,name,memory.total --format=csv,noheader,nounits 2>$null |
             ForEach-Object { $f = "$_" -split ',\s*'; if ($f.Count -ge 4) { [pscustomobject]@{ Index = $f[0]; Uuid = $f[1]; Name = $f[2]; MiB = [int]$f[3] } } } |
-            Sort-Object MiB -Descending)[0]
+            Sort-Object MiB -Descending)
     } catch { }
+    $gpu = if ($gpus.Count) { $gpus[0] } else { $null }
 
     $name = $LlamaProfileName
     if (-not $name) {
@@ -26,6 +28,8 @@ function Get-LlamaProfile {
     $P = & $file
     $P['Name'] = $name
     if ($gpu) { $P['GpuUuid'] = $gpu.Uuid; $P['GpuName'] = $gpu.Name }
+    $P['GpuUuids'] = @($gpus | ForEach-Object { $_.Uuid })
+    $P['GpuNames'] = @($gpus | ForEach-Object { $_.Name })
     if ($LlamaOverrides) { foreach ($k in $LlamaOverrides.Keys) { $P[$k] = $LlamaOverrides[$k] } }
 
     $modelDir = Join-Path $Root 'models\Qwen4-35B-A3B-GSQ-RCO'

@@ -5,6 +5,15 @@
 - sinh chữ 19,5 tok/s (prompt ngắn), đọc prompt 17K token ở 1.019 tok/s, sinh chữ sau đó 22,5 tok/s;
 - RAM riêng của llama-server ngay sau khi nạp là **15,8 GB**, cao hơn nhiều so với 6–7 GB đo ngày 9/12. Vì vậy `--cache-ram` hạ từ 16384 xuống **8192**: tổng tối đa khoảng 24 GB, ngang mức của 3090 sau lần sửa ở mục 27 `docs\operations.md`.
 
+## Thử cho model dùng cả GTX 1050 Ti (2026-12-19): không dùng
+Từ 19/12, máy có thêm GTX 1050 Ti 4 GB để xuất màn hình (`docs\van-hanh-24-7.md`, mục 5). CPU vẫn bận khoảng 50% (20 luồng tính phần expert còn nằm trên CPU), nên đã thử cho model dùng thêm VRAM của 1050 Ti:
+- Bản llama.cpp đang dùng (b13091, CUDA 13.5) không có mã cho đời Pascal: `no kernel image is available for execution on the device`. Đã tải bản **CUDA 12.4** cùng phiên bản (`install\01-install-llamacpp.ps1 -Cuda 12.4` → `runtime\llama.cpp\b13091-cuda124`, SHA-256 khớp GitHub). Bản này chạy được trên 1050 Ti.
+- **`--fit` tự chia** (`UseAllGpus = $true`, chừa 700 MiB trên 1050 Ti): nó đặt 2 layer cuối (cả attention và KV) lên 1050 Ti. Đọc prompt chỉ còn **46 tok/s** (trước 979), vì GTX 10xx tính attention với context dài rất chậm.
+- **Xếp tay, chỉ expert** (`--fit off -ts 1,0 -ot ...`): expert của layer 33–39 sang 1050 Ti thì 4060 Ti hết VRAM khi nạp mmproj. Expert của layer 31–39 sang 1050 Ti (28–30 về CPU) thì nạp được (1050 Ti 3,8/4,1 GB), nhưng sập ở yêu cầu đầu tiên, nhiều khả năng do hết VRAM khi tính.
+- Kết luận: 4 GB, trong đó khoảng 1 GB đã dành cho màn hình, không đủ chứa nhiều expert cùng bộ nhớ tạm khi tính, còn attention trên Pascal thì quá chậm. Đã quay về **bản CUDA 13.5, chỉ chạy trên 4060 Ti** (`UseAllGpus = $false`): 27,0 tok/s một yêu cầu, 19,7 + 20,3 tok/s hai yêu cầu, đọc prompt 831 tok/s với 32,5K token.
+- Mỗi lần thử phải khởi động lại llama, làm hỏng lượt Quinray lúc 17:25 ("Connection error"). Lần sau nên thử lúc không có việc chạy.
+- Nếu thay bằng card đời Turing trở lên có 8 GB (RTX 3050 8 GB, RTX A2000...) thì đáng thử lại: card đó chạy được bản CUDA 13.5, tính attention nhanh, và đủ chỗ cho expert.
+
 ## 2 slot, giới hạn suy nghĩ, lịch cron (đổi ngày 2026-12-19)
 Từ khi có thêm người dùng trên Mattermost (2 đồng nghiệp), yêu cầu phải chờ lâu. Ví dụ: caption CAV Studio gửi lúc 16:34 ngày 18/12 chờ 44 phút, vì trùng lúc `quet-xu-huong` đang chạy. Nguyên nhân là xếp hàng, không phải tốc độ sinh token.
 

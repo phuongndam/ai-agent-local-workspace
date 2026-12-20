@@ -20,6 +20,10 @@
     NCpuMoe        = $null            # $null = let --fit decide how many expert layers go to CPU RAM
     FitTargetMiB   = 256              # VRAM margin --fit leaves free. Was 1024 while the desktop ran on this card; since 2026-12-19
                                       # a GTX 1050 Ti drives the display, and driver 581 reports ~1.1 GB less free VRAM even when idle
+    UseAllGpus     = $false           # $true: the model may also use the second card's VRAM (CUDA 12.x build for a GTX 10xx).
+                                      # Tried 2026-12-19 with the GTX 1050 Ti: --fit split = prompt 46 tok/s (was 979); experts-only
+                                      # on the 1050 Ti = out of VRAM, crash. Kept off; see docs\llama-tuning.md
+    FitTargetMiBSecondGpu = 700       # with UseAllGpus: VRAM margin left on the second card (it also drives the display)
     Threads        = 20               # physical cores (2 sockets x 10)
     ThreadsBatch   = 20
     Numa           = $null            # e.g. 'distribute' (dual-socket); measured: see docs\llama-tuning.md

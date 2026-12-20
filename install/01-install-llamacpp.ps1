@@ -3,15 +3,17 @@
 #
 #   powershell -ExecutionPolicy Bypass -File install\01-install-llamacpp.ps1
 #   powershell -ExecutionPolicy Bypass -File install\01-install-llamacpp.ps1 -Build b13200
+#   powershell -ExecutionPolicy Bypass -File install\01-install-llamacpp.ps1 -Cuda 12.4   # -> runtime\llama.cpp\b13091-cuda124
 param(
     [string]$Build = "b13091",      # llama.cpp release tag (needs Qwen4 support: >= b12977)
-    [string]$Cuda  = "13.5",        # 13.5 needs NVIDIA driver with CUDA 13.5 (nvidia-smi); use 12.4 for older drivers
+    [string]$Cuda  = "13.5",        # 13.x has no kernels for GTX 10xx (Pascal): use 12.4 to run on such a card
     [switch]$Force
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
-$dlDir = Join-Path $root "runtime\downloads\llama.cpp-$Build"
-$dest  = Join-Path $root "runtime\llama.cpp\$Build"
+$folder = if ($Cuda -eq "13.5") { $Build } else { "$Build-cuda$($Cuda -replace '\.', '')" }   # builds side by side
+$dlDir = Join-Path $root "runtime\downloads\llama.cpp-$folder"
+$dest  = Join-Path $root "runtime\llama.cpp\$folder"
 
 $haveCudart = @(Get-ChildItem $dest -Filter "cublas64_*.dll" -ErrorAction SilentlyContinue).Count -gt 0
 if ((Test-Path (Join-Path $dest "llama-server.exe")) -and $haveCudart -and -not $Force) {
@@ -34,6 +36,6 @@ if ((Test-Path (Join-Path $dest "llama-server.exe")) -and $haveCudart -and -not 
         Expand-Archive -Path $out -DestinationPath $dest -Force
     }
 }
-Set-Content -Path (Join-Path $root "runtime\llama.cpp\current.txt") -Value $Build -Encoding ascii
+Set-Content -Path (Join-Path $root "runtime\llama.cpp\current.txt") -Value $folder -Encoding ascii
 & (Join-Path $dest "llama-server.exe") --version
-Write-Host "OK: current llama.cpp build = $Build"
+Write-Host "OK: current llama.cpp build = $folder"

@@ -47,6 +47,10 @@ function Show-Gpu {
     Write-Info ("RAM  {0:N1} GB free of {1:N1} GB" -f ($os.FreePhysicalMemory / 1MB), ($os.TotalVisibleMemorySize / 1MB)) 'Cyan'
 }
 
+# UseAllGpus (profile): the model may also use the second card's VRAM. Needs a llama.cpp build whose CUDA version
+# still has kernels for that card (GTX 10xx = Pascal: CUDA 12.x build, not 13.x).
+function Test-AllGpus { [bool]($P.UseAllGpus -and @($P.GpuUuids).Count -gt 1) }
+
 function Get-ServerArgs([string]$LogFile) {
     $a = @(
         '-m', $P.ModelFile,
@@ -55,7 +59,7 @@ function Get-ServerArgs([string]$LogFile) {
         '-c', $P.CtxSize, '-np', $P.Parallel,
         '-fa', $P.FlashAttn, '-ctk', $P.CacheTypeK, '-ctv', $P.CacheTypeV,
         '--jinja', '-t', $P.Threads, '-tb', $P.ThreadsBatch,
-        '--cache-ram', $P.CacheRamMiB, '--fit-target', $P.FitTargetMiB,
+        '--cache-ram', $P.CacheRamMiB, '--fit-target', $(if (Test-AllGpus) { "$($P.FitTargetMiB),$($P.FitTargetMiBSecondGpu)" } else { $P.FitTargetMiB }),
         '--metrics', '--log-file', $LogFile
     )
     if ($P.Vision) { $a += @('--mmproj', $P.Mmproj) } else { $a += '--no-mmproj' }
@@ -244,7 +248,11 @@ function Invoke-Serve {
     $log = Join-Path $LogDir ("llama-server-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
     $a = Get-ServerArgs $log
     Write-Info "LLAMA-SERVER  (close with scripts\stop-llama.bat, Ctrl+C, or scripts\kill-llama.bat)" 'White'
-    if ($P.GpuUuid) {
+    if (Test-AllGpus) {
+        # Every card, biggest first: CUDA0 = the big card, matching the order of the --fit-target margins.
+        $env:CUDA_VISIBLE_DEVICES = ($P.GpuUuids -join ',')
+        Write-Info "GPU  $($P.GpuNames -join ' + ') (UseAllGpus)" 'DarkGray'
+    } elseif ($P.GpuUuid) {
         # Only the model's card: with a second GPU (display, side jobs) --fit would otherwise spread layers over both.
         $env:CUDA_VISIBLE_DEVICES = $P.GpuUuid
         Write-Info "GPU  $($P.GpuName) ($($P.GpuUuid)) only" 'DarkGray'
