@@ -44,7 +44,7 @@ GOAL của chủ máy: tăng view toàn cầu cho kênh test Suonghach (`A1` Fac
 
 ## Gửi file kết quả (bắt buộc, chủ máy yêu cầu 25/12/2026)
 Người trong ~ai-team đọc ở máy tính khác nên không mở được đường dẫn `F:\...`. Mọi file kết quả phải **đính kèm** vào tin Mattermost, không chỉ ghi đường dẫn.
-1. File `.md` hoặc `.csv`: chạy `python F:\AI-local-workspace\scripts\doc_to_pdf.py <file>` trước. Script in ra đường dẫn bản PDF hoặc Excel, đính kèm bản đó. File `.xlsx`, `.pdf`, ảnh, video thì đính kèm thẳng.
+1. File `.md` hoặc `.csv`: chạy `python F:/AI-local-workspace/scripts/doc_to_pdf.py <file>` trước. Script in ra đường dẫn bản PDF hoặc Excel, đính kèm bản đó. File `.xlsx`, `.pdf`, ảnh, video thì đính kèm thẳng.
 2. Cuối tin, mỗi file một dòng riêng, đường dẫn đầy đủ, không đặt trong dấu nháy hay khối code, đúng dạng:
 MEDIA:F:/AI-local-workspace/runtime/gui-kenh/ten-file.pdf
 3. Tối đa 10 file một tin. Tin bàn giao cho agent khác vẫn ghi thêm đường dẫn `F:\...` để agent đó đọc.
