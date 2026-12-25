@@ -1,6 +1,6 @@
 # 6 agent, 4 phòng ban, và công cụ của từng agent
 
-Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`). Tất cả dùng chung model local `qwen4-35b-a3b` tại `http://127.0.0.1:8080/v1` (context 192K = 196.608 token, đọc được ảnh), nên **làm tuần tự**. Từ 19/12, llama phục vụ 2 yêu cầu cùng lúc (2 slot), để tin nhắn trên Mattermost không phải chờ việc cron.
+Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`). Tất cả dùng chung model local `muse-glimmer-1.5-30b` tại `http://127.0.0.1:8090/v1` (từ 25/12/2026, trước đó là `qwen4-35b-a3b`; 128K token dùng chung cho 2 yêu cầu, đọc được ảnh), nên **làm tuần tự**. Từ 19/12, llama phục vụ 2 yêu cầu cùng lúc (2 slot), để tin nhắn trên Mattermost không phải chờ việc cron.
 
 | Phòng | Agent | Profile | SOUL | Suy nghĩ | Công cụ thêm |
 |---|---|---|---|---|---|
@@ -9,7 +9,7 @@ Mọi agent là một **profile Hermes** trong `runtime\hermes` (`HERMES_HOME`).
 | Marketing | Nghiên cứu thị trường `@ai-researcher` | `researcher` | `souls\researcher.md` | high | Playwright MCP, chrome-devtools MCP (Chrome của agent, cổng 9222), MCP `social-cms` |
 | Sales | Sales `@ai-sales` | `sales` | `souls\sales.md` | high | MCP `social-cms` (đọc số liệu), web |
 | IT | Lập trình viên `@ai-coder` | `coder` | `souls\coder.md` | high | terminal, file, MCP `v5-landing-kit` + `social-cms`, `opencode run` |
-| IT | Vận hành máy `@ai-operator` | `operator` | `souls\operator.md` | high | **Windows-MCP** (chuột, bàn phím, app, PowerShell), computer_use |
+| IT | Vận hành máy `@ai-operator` | `operator` | `souls\operator.md` | low | **computer_use** (CUA Driver, chạy nền, không cần duyệt), `scripts\open_app.py`; Windows-MCP dự phòng |
 
 ## Team làm việc với nhau thế nào
 - **Tuần tự, có bàn giao:** chủ máy tag `@ai-lead`. Lead gửi `[PLANNING]`, giao bước 1 cho một agent. Agent làm xong thì **bàn giao** cho `@ai-lead`, lead mới giao bước kế. Không giao hai bước cùng lúc.
@@ -37,7 +37,7 @@ Ghi chú vận hành ở `projects\<dự án>\README.md`; Hermes ghi phần tự
 ## Ghi chú kỹ thuật
 - **Vì sao Hermes nằm trong `runtime\hermes` mà không phải `%LOCALAPPDATA%\hermes`:** ứng dụng Claude desktop chạy trong container MSIX. Thư mục **mới** mà nó tạo trong AppData bị chuyển hướng vào kho riêng của nó, nên các chương trình khác không thấy. Đặt ở F: thì ai chạy cũng thấy cùng một chỗ. Biến môi trường người dùng `HERMES_HOME`, `UV_TOOL_DIR`, `UV_PYTHON_INSTALL_DIR` trỏ vào `F:\AI-local-workspace\runtime\...`.
 - Windows-MCP 0.9.x chỉ nói giao thức MCP `2026-07-28`, nên config phải có `protocol: "2026-07-28"` (Hermes và OpenCode đều đã đặt).
-- **Computer use** (cua-driver) của Hermes đã cài: `runtime\hermes\tools\cua-driver-0.52.0-win32-x64`. Lệnh `hermes -p operator computer-use doctor` (2026-12-10) báo đủ: UIAutomation đọc được cây giao diện, Windows Graphics Capture chụp được màn hình. Trên Mattermost, ai-operator có cả `computer_use` lẫn Windows-MCP 0.9.1 (`hermes -p operator tools list --platform mattermost`). Bản mới hơn: `hermes computer-use install --upgrade` trong terminal của bạn (cần bấm UAC).
+- **Computer use** (cua-driver) của Hermes đã cài: `runtime\hermes\tools\cua-driver-0.82.1-win32-x64` (từ 25/12/2026, trước đó 0.52.0). Quyền thao tác nền của ai-operator: `docs\operations.md` mục 36. Lệnh `hermes -p operator computer-use doctor` (2026-12-10) báo đủ: UIAutomation đọc được cây giao diện, Windows Graphics Capture chụp được màn hình. Trên Mattermost, ai-operator có cả `computer_use` lẫn Windows-MCP 0.9.1 (`hermes -p operator tools list --platform mattermost`). Bản mới hơn: `hermes computer-use install --upgrade` trong terminal của bạn (cần bấm UAC).
 - **Đăng nhập cho agent** (từ 2026-12-10):
   - Tài khoản thật (Facebook, Google, email, admin chính): chủ máy chạy `scripts\start-chrome-agent.bat` và đăng nhập một lần trong cửa sổ Chrome đó. Agent dùng lại phiên, không cần biết mật khẩu.
   - Tài khoản test: chủ máy điền `config\hermes\test-logins.local.env` (mẫu ở `test-logins.env.example`, file không lên git). ai-operator chạy `scripts\agent-login.ps1 -Site <tên>`: script tự điền vào Chrome của agent qua cổng 9222, mật khẩu không hiện cho model và không vào log. Kiểm tra danh sách: `scripts\agent-login.ps1 -List`.

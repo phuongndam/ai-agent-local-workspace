@@ -1,5 +1,32 @@
 # Tinh chỉnh llama.cpp: số đo thật (RTX 3090 và 4060 Ti)
 
+## Cả đội chuyển sang Muse Glimmer 1.5 (2026-12-25)
+Chủ máy chọn Muse Glimmer 1.5 30B (Meta, ra ngày 18/12) cho cả 6 agent, để dùng computer use. Profile: `config\llama\profile-rtx4060ti-16gb-muse.ps1`, bản nén IQ3_XXS của ISTA-DASLab, llama.cpp **b13708**. Các mục bên dưới là số đo của Qwen4.
+
+Muse là model đặc: mỗi chữ dùng toàn bộ trọng số, nên mọi layer phải nằm trên card. Bù lại, CPU cũ và PCIe không còn là nút cổ chai, và hai yêu cầu cùng lúc gần như không làm nhau chậm đi.
+
+| Đo trên máy này | Muse IQ3_XXS (25/12) | Qwen4 Q3_K_XXS |
+|---|---|---|
+| Sinh chữ, prompt ngắn | 24,1 tok/s | 35–36 ở 64K; 23,5 khi dùng hằng ngày ở 192K |
+| Sinh chữ khi đã nạp 21K / 56K token | 21,2 / 18,8 tok/s | 31,1 ở 21K |
+| Đọc prompt 21K / 56K token | 899 / 841 tok/s | 1.220 ở 21K |
+| Hai yêu cầu cùng lúc | 22,3 tok/s mỗi bên, tổng 41,0 | 18,0 mỗi bên, tổng khoảng 36 |
+| VRAM trống sau khi nạp (màn hình cùng card) | 1.685 MiB | theo `FitTargetMiB`, 2.048 MiB |
+
+**Vì sao chọn các số này**
+- **Context 128K dùng chung, 2 slot:** hai phiên ở mức nén 48K vẫn còn chỗ. Bộ nhớ context của Muse nhỏ: thêm 64K chỉ tốn khoảng 440 MiB.
+- **`-ub 256`:** so với 512, đọc prompt chỉ chậm đi 2%, đỡ 270 MiB VRAM, và giảm lỗi tính lệch ở context dài ([llama.cpp #35562](https://github.com/ggml-org/llama.cpp/issues/35562)).
+- **Phần đọc ảnh nằm trên card:** một ảnh 1920×1080 đọc mất 4 giây. Để trên CPU (`--no-mmproj-offload`) thì mất **268 giây**, không dùng được.
+- **`--image-max-tokens 1536`:** đủ cho ảnh màn hình khoảng 1456×819. Mức 4096 giữ chỗ thêm khoảng 0,9 GB VRAM.
+- **Mức suy nghĩ:** các agent làm việc để `high` (12/12 bài agent). `medium` nhanh gấp đôi nhưng đặt lịch sai ngày trong 1 trên 6 bài; `low` sai một cụm từ khi thêm dấu cho 8 câu. ai-lead và ai-operator để `low`: ai-operator đạt 10/10 việc trên máy tính giả ở mức này, mỗi bước khoảng 10 giây.
+- **Không dùng model nháp (DFlash-2):** nó làm sập đúng loại card này trên Windows ([llama.cpp #35476](https://github.com/ggml-org/llama.cpp/issues/35476)).
+- **Phải dùng b13691 trở lên:** các bản cũ hơn đọc sai lời gọi tool của Muse.
+
+**Khi card hết VRAM** (mở game, phần mềm 3D, nhiều cửa sổ Chrome nặng), Windows đẩy một phần sang RAM và tốc độ có thể rơi xuống dưới 10 tok/s. Đóng ứng dụng đó, hoặc hạ `CtxSize` xuống 98304.
+
+**Quay lại Qwen4:** đặt `$LlamaProfileName = 'rtx4060ti-16gb'` trong `config\machine.local.ps1`, chạy `install\05-setup-agents.ps1`, rồi khởi động lại team. Cài đặt cũ của 6 agent được sao lưu ở `runtime\hermes\backups\2026-12-25-truoc-khi-chuyen-sang-muse`.
+
+## RTX 4060 Ti với Qwen4 (17/12)
 **Máy chính đang dùng RTX 4060 Ti 16GB** (chủ máy lắp lại ngày 2026-12-17; RTX 3090 chỉ chạy từ 13 đến 16/12). Script tự chọn profile `rtx4060ti-16gb` theo VRAM, không cần ghi đè. Đo lại ngày 17/12 với đúng tham số đang chạy (IQ3_XXS, 192K, KV q8_0, vision, `-b 2048 -ub 2048`):
 - nạp model 25 giây; VRAM 15,5–15,7 / 16,4 GB;
 - sinh chữ 19,5 tok/s (prompt ngắn), đọc prompt 17K token ở 1.019 tok/s, sinh chữ sau đó 22,5 tok/s;
@@ -57,7 +84,7 @@ Chủ máy chọn **Q3_K_XXS** (bản K của GSQ-RCO): phần nằm trên GPU 1
 
 Máy: RTX 4060 Ti 16GB (**PCIe Gen3 x8** từ 2026-12-09, trước đó Gen2), 2× Xeon E5-2680 v2 (không AVX2), 80GB DDR3-1066.
 
-Đo lại máy khác hoặc sau khi đổi cấu hình: chạy `scripts\start-llama.bat`, rồi `scripts\bench-llama.bat`. Kiểm tra chất lượng nhanh trên 9 bài giống việc của team: `python -I scripts\eval_llama.py --url http://127.0.0.1:8080 --out eval.json`.
+Đo lại máy khác hoặc sau khi đổi cấu hình: chạy `scripts\start-llama.bat`, rồi `scripts\bench-llama.bat`. Kiểm tra chất lượng nhanh trên 9 bài giống việc của team: `python -I scripts\eval_llama.py --url http://127.0.0.1:8090 --out eval.json`.
 
 ## RTX 3090 24GB: IQ3_XXS so với IQ3_S (đo 2026-12-14)
 

@@ -1,7 +1,7 @@
 """Benchmark the RUNNING llama-server (start it with scripts\\start-llama.bat first).
 
 Measures: generation speed (short prompt) and prompt-processing speed (long prompt, cache off).
-Standard library only.  Usage:  python scripts\\bench_llama.py [--words 6000] [--url http://127.0.0.1:8080]
+Standard library only.  Usage:  python scripts\\bench_llama.py [--words 6000] [--url http://127.0.0.1:8090]
 """
 import argparse
 import json
@@ -15,7 +15,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 
 def chat(url, messages, max_tokens, cache=True):
-    body = {"model": "qwen4-35b-a3b", "messages": messages, "max_tokens": max_tokens,
+    body = {"model": "local", "messages": messages, "max_tokens": max_tokens,
             "reasoning_effort": "off", "cache_prompt": cache}
     req = urllib.request.Request(url + "/v1/chat/completions", data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json; charset=utf-8"})
@@ -34,7 +34,7 @@ def gpu_info():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="http://127.0.0.1:8080")
+    ap.add_argument("--url", default="http://127.0.0.1:8090")
     ap.add_argument("--words", type=int, default=6000, help="long-prompt size in words (~4 tokens each)")
     a = ap.parse_args()
 

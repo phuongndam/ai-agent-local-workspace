@@ -1,5 +1,5 @@
 """Quality spot-check of a running llama-server on tasks like the team's. Standard library only.
-Usage: python -I scripts\\eval_llama.py --url http://127.0.0.1:8080 --out eval.json [--image some.jpg]
+Usage: python -I scripts\\eval_llama.py --url http://127.0.0.1:8090 --out eval.json [--image some.jpg]
 Nine tasks (math, dates, tool call, caption rules, JSON from Vietnamese, code with tests, Vietnamese,
 vision, a fact hidden in ~16K tokens), each graded automatically; answers are saved for side-by-side reading.
 Greedy decoding, reasoning_effort=low. Used to compare quants in docs\\llama-tuning.md.
@@ -10,7 +10,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 
 def chat(url, messages, max_tokens=3000, tools=None, effort="low"):
-    body = {"model": "qwen4-35b-a3b", "messages": messages, "max_tokens": max_tokens,
+    body = {"model": "local", "messages": messages, "max_tokens": max_tokens,
             "temperature": 0, "seed": 1, "reasoning_effort": effort, "cache_prompt": False}
     if tools:
         body["tools"] = tools

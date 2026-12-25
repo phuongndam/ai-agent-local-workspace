@@ -9,7 +9,7 @@ Dựng một team AI agent chạy hoàn toàn trên máy này. Các agent làm v
 ## 2. Mục tiêu / Không làm / Thất bại nếu
 
 **Mục tiêu**
-- llama.cpp chạy `Qwen4-35B-A3B` (GSQ-RCO IQ3_XXS) với context **192K** (ban đầu 400K, chủ máy giảm xuống <200K) và **vision** (gửi ảnh + chữ), qua API OpenAI tại `http://127.0.0.1:8080/v1`.
+- llama.cpp chạy `Qwen4-35B-A3B` (GSQ-RCO IQ3_XXS) với context **192K** (ban đầu 400K, chủ máy giảm xuống <200K) và **vision** (gửi ảnh + chữ), qua API OpenAI tại `http://127.0.0.1:8090/v1`.
 - Các file BAT `start / stop / kill / status / restart` để bật/tắt model và trả lại VRAM/RAM.
 - Hermes Agent (bản Windows native) với **4 agent**: Trưởng nhóm, Lập trình viên, Nghiên cứu web, Điều khiển máy.
 - OpenCode dùng cùng model local.
@@ -77,7 +77,7 @@ runtime\ models\ logs\   (không đưa lên git)
 `config\machine.local.ps1` (không đưa lên git) chọn profile của máy; nếu không có file này thì script tự chọn theo VRAM.
 
 ### 5.2 llama-server (máy 4060 Ti)
-`-c 196608 --parallel 1 -fa on -ctk q8_0 -ctv q8_0 --jinja --mmproj ... --alias qwen4-35b-a3b --host 127.0.0.1 --port 8080 --cache-ram <~16GB> --threads 20 --metrics`. Phần offload được tự động điều chỉnh để vừa VRAM (`--fit`/`--n-cpu-moe`); giá trị cuối cùng sẽ được đo và ghi vào profile. MTP speculative decoding sẽ thử, chỉ bật nếu nhanh hơn trên máy này.
+`-c 196608 --parallel 1 -fa on -ctk q8_0 -ctv q8_0 --jinja --mmproj ... --alias qwen4-35b-a3b --host 127.0.0.1 --port 8090 --cache-ram <~16GB> --threads 20 --metrics`. Phần offload được tự động điều chỉnh để vừa VRAM (`--fit`/`--n-cpu-moe`); giá trị cuối cùng sẽ được đo và ghi vào profile. MTP speculative decoding sẽ thử, chỉ bật nếu nhanh hơn trên máy này.
 
 ### 5.3 File BAT
 - `start-llama.bat`: mở một cửa sổ riêng tên `LLAMA-SERVER`, chạy server, ghi log vào `logs\`, chờ `/health` báo sẵn sàng.
@@ -94,7 +94,7 @@ runtime\ models\ logs\   (không đưa lên git)
 | `researcher` → **Nghiên cứu web** | Tìm kiếm, đọc, thao tác web | browser, Playwright MCP, chrome-devtools-mcp |
 | `operator` → **Điều khiển máy** | Thao tác app Windows bằng chuột/bàn phím thật | Windows-MCP, computer_use |
 
-- Cả 4 agent dùng provider `llamacpp` → `http://127.0.0.1:8080/v1`, model `qwen4-35b-a3b`, `context_length: 196608`. Vision qua cùng endpoint. Đổi một agent sang AI cloud chỉ cần sửa `model`/`provider` trong config của agent đó và điền API key vào `.env` của agent đó.
+- Cả 4 agent dùng provider `llamacpp` → `http://127.0.0.1:8090/v1`, model `qwen4-35b-a3b`, `context_length: 196608`. Vision qua cùng endpoint. Đổi một agent sang AI cloud chỉ cần sửa `model`/`provider` trong config của agent đó và điền API key vào `.env` của agent đó.
 - Tuần tự: llama-server chỉ có 1 slot (2 slot từ 2026-12-19); `delegation.max_concurrent_children: 1`.
 - Một gateway Hermes chung (multiplex) chạy cả 4 agent. Mỗi agent dùng **một bot token Mattermost riêng**. Chủ máy tạo 4 bot trong Mattermost và điền token sau; cho tới lúc đó gateway để tắt.
 - Chỉ chủ máy được ra lệnh (`MATTERMOST_ALLOWED_USERS`); một kênh chung "ai-team" cho cả team.

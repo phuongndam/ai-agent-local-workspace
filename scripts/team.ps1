@@ -47,7 +47,8 @@ function Get-GatewayProcs {
     @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine -match 'hermes' -and $_.CommandLine -match 'gateway\s+run' })
 }
 function Test-Llama {
-    try { return (Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:8080/health').StatusCode -eq 200 } catch { return $false }
+    # check the body, not just HTTP 200: on 2026-12-21 a Docker web app took port 8080 and answered 200 to every path
+    try { return (Invoke-RestMethod -TimeoutSec 3 'http://127.0.0.1:8090/health').status -eq 'ok' } catch { return $false }
 }
 
 $PausedFlag = Join-Path $Root 'runtime\team.paused'   # while it exists the watchdog leaves the team off

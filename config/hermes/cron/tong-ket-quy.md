@@ -5,3 +5,4 @@ Trong danh sách bước chỉ viết tên agent **không có @** (ai-researcher
 2. ai-researcher → thị trường và nền tảng có gì mới đáng đổi hướng.
 3. ai-content → cập nhật ke-hoach-quy.md (quý mới), ke-hoach-6-thang.md, ke-hoach-1-nam.md.
 4. ai-lead (bạn) → gửi [PLANNING] tag chủ máy nếu lộ trình đổi đáng kể (cần duyệt lại), nếu không thì [XONG] báo cáo quý.
+Khi báo cáo đã viết xong, ở tin [XONG] thì đính kèm bản PDF của nó theo mục "Gửi file kết quả" trong SOUL của bạn (chạy doc_to_pdf.py rồi thêm dòng MEDIA:), không chỉ ghi đường dẫn. Tin giao việc đầu tiên thì chưa có file để đính kèm.

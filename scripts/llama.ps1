@@ -28,6 +28,7 @@ function Get-AnyLlamaProcs {
 function Get-Health {
     try {
         $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 "$($P.BaseUrl)/health"
+        if ("$($r.Content)" -notmatch '"status"\s*:\s*"ok"') { return 0 }   # another program on this port, not llama-server
         return [int]$r.StatusCode
     } catch {
         if ($_.Exception.Response) { return [int]$_.Exception.Response.StatusCode }

@@ -21,7 +21,7 @@ function Get-LlamaProfile {
     $name = $LlamaProfileName
     if (-not $name) {
         $vram = if ($gpu) { $gpu.MiB } else { 0 }
-        if ($vram -ge 23000) { $name = 'rtx3090-24gb' } else { $name = 'rtx4060ti-16gb' }
+        if ($vram -ge 23000) { $name = 'rtx3090-24gb' } else { $name = 'rtx4060ti-16gb-muse' }   # Qwen4 on 16 GB: 'rtx4060ti-16gb'
     }
     $file = Join-Path $Root "config\llama\profile-$name.ps1"
     if (-not (Test-Path $file)) { throw "Profile not found: $file" }
@@ -32,6 +32,7 @@ function Get-LlamaProfile {
     $P['GpuNames'] = @($gpus | ForEach-Object { $_.Name })
     if ($LlamaOverrides) { foreach ($k in $LlamaOverrides.Keys) { $P[$k] = $LlamaOverrides[$k] } }
 
+    foreach ($k in 'ModelFile', 'Mmproj') { if ($P[$k] -and -not [IO.Path]::IsPathRooted($P[$k])) { $P[$k] = Join-Path $Root $P[$k] } }
     $modelDir = Join-Path $Root 'models\Qwen4-35B-A3B-GSQ-RCO'
     if (-not $P['ModelFile']) { $P['ModelFile'] = Join-Path $modelDir ("Qwen4-35B-A3B-GSQ-RCO-{0}-00001-of-00002.gguf" -f $P.Quant) }
     if ($P.Vision -and -not $P['Mmproj']) { $P['Mmproj'] = Join-Path $modelDir 'mmproj-Qwen4-35B-A3B-BF16.gguf' }

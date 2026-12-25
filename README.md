@@ -1,11 +1,11 @@
-# AI local workspace: Qwen4 + llama.cpp + Hermes Agent team + OpenCode
+# AI local workspace: Muse Glimmer 1.5 + llama.cpp + Hermes Agent team + OpenCode
 
-Một team AI agent chạy hoàn toàn trên máy Windows: model **Qwen4-35B-A3B** (context 192K, đọc được ảnh) qua **llama.cpp**, **4 agent Hermes** (Trưởng nhóm, Lập trình viên, Nghiên cứu web, Điều khiển máy) chat qua **Mattermost**, cộng thêm **OpenCode** và các MCP để điều khiển Windows và trình duyệt.
+Một team AI agent chạy hoàn toàn trên máy Windows: model **Muse Glimmer 1.5 30B** (context 128K, đọc được ảnh; trước 25/12/2026 là Qwen4-35B-A3B) qua **llama.cpp**, **4 agent Hermes** (Trưởng nhóm, Lập trình viên, Nghiên cứu web, Điều khiển máy) chat qua **Mattermost**, cộng thêm **OpenCode** và các MCP để điều khiển Windows và trình duyệt.
 
 ## Dùng hằng ngày (thư mục `scripts\`)
 | File | Việc |
 |---|---|
-| `start-llama.bat` | Mở cửa sổ **LLAMA-SERVER** và chờ model sẵn sàng (~40 giây). Web chat có gửi ảnh: http://127.0.0.1:8080 |
+| `start-llama.bat` | Mở cửa sổ **LLAMA-SERVER** và chờ model sẵn sàng (~40 giây). Web chat có gửi ảnh: http://127.0.0.1:8090 |
 | `status-llama.bat` | Xem trạng thái, context, VRAM, RAM |
 | `bench-llama.bat` | Đo tốc độ sinh chữ và đọc prompt của model đang chạy |
 | `stop-llama.bat` | Tắt model nhẹ nhàng (Ctrl+C, quá 20 giây thì buộc tắt) và trả lại VRAM |

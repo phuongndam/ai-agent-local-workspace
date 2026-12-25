@@ -10,6 +10,7 @@ recurring errors (see docs\\operations.md).
 import argparse
 import datetime as dt
 import glob
+import json
 import os
 import re
 import sqlite3
@@ -32,7 +33,9 @@ def section(title):
 
 def llama_state():
     try:
-        with urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=3) as r:
+        with urllib.request.urlopen("http://127.0.0.1:8090/health", timeout=3) as r:
+            if json.load(r).get("status") != "ok":
+                return "NOT llama-server (another program answers on port 8090)"
             return f"running (HTTP {r.status})"
     except Exception as exc:  # not running or busy
         return f"NOT reachable ({exc.__class__.__name__})"

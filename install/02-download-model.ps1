@@ -4,7 +4,9 @@
 #
 #   powershell -ExecutionPolicy Bypass -File install\02-download-model.ps1
 #   powershell -ExecutionPolicy Bypass -File install\02-download-model.ps1 -Quant IQ2_S -Ngram Q8_0
+#   powershell -ExecutionPolicy Bypass -File install\02-download-model.ps1 -Model muse   # the team's model on a 16 GB card since 2026-12-25 (14.7 GB)
 param(
+    [ValidateSet("qwen4","muse")][string]$Model = "qwen4",
     [ValidateSet("IQ2_S","Q2_K_XL","IQ3_XXS","IQ3_S","Q3_K_XXS","Q3_K","Q3_K_XL","Q4_K_S")][string]$Quant = "IQ3_XXS",
     [ValidateSet("BF16","Q8_0")][string]$Ngram = "BF16",
     [string]$Repo = "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
@@ -12,7 +14,7 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 $modelDir = Join-Path $root "models\Qwen4-35B-A3B-GSQ-RCO"
-New-Item -ItemType Directory -Force $modelDir | Out-Null
+if ($Model -eq "qwen4") { New-Item -ItemType Directory -Force $modelDir | Out-Null }
 
 $uvx = (Get-Command uvx -ErrorAction SilentlyContinue).Source
 if (-not $uvx) { $uvx = Join-Path $env:APPDATA "Python\Python314\Scripts\uvx.exe" }
@@ -25,6 +27,15 @@ $env:HF_XET_HIGH_PERFORMANCE = "0"
 # Keep the Hugging Face and uv caches on F: (C: is for Windows only).
 if (-not $env:HF_HOME) { $env:HF_HOME = Join-Path $root "runtime\hf-home" }
 if (-not $env:UV_CACHE_DIR) { $env:UV_CACHE_DIR = Join-Path $root "runtime\uv-cache" }
+if ($Model -eq "muse") {
+    # Muse Glimmer 1.5 30B, about 3 bits, with the 8-bit image reader: config\llama\profile-rtx4060ti-16gb-muse.ps1
+    $museDir = Join-Path $root "models\Muse-Glimmer-1.5-30B-GSQ-RCO"
+    & $uvx --from "huggingface_hub" hf download "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF" `
+        "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf" "mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf" --local-dir $museDir
+    if ($LASTEXITCODE -ne 0) { throw "hf download failed (re-run this script to resume)" }
+    Write-Host "OK: model ready in $museDir"
+    exit 0
+}
 Write-Host "Downloading $Repo ($Quant + ngram $Ngram + mmproj) to $modelDir ..."
 # exact file names (hf >= 1.0 treats extra --include values as file names)
 & $uvx --from "huggingface_hub" hf download $Repo `

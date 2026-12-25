@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File install\01-install-llamacpp.ps1 -Build b13200
 #   powershell -ExecutionPolicy Bypass -File install\01-install-llamacpp.ps1 -Cuda 12.4   # -> runtime\llama.cpp\b13091-cuda124
 param(
-    [string]$Build = "b13091",      # llama.cpp release tag (needs Qwen4 support: >= b12977)
+    [string]$Build = "b13708",      # llama.cpp release tag (Qwen4: >= b12977; tool calls of Muse Glimmer 1.5: >= b13691)
     [string]$Cuda  = "13.5",        # 13.x has no kernels for GTX 10xx (Pascal): use 12.4 to run on such a card
     [switch]$Force
 )

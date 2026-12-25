@@ -16,7 +16,7 @@ $team = Join-Path $PSScriptRoot 'team.ps1'
 $llama = Join-Path $PSScriptRoot 'llama.ps1'
 
 function Write-Log([string]$m) { Add-Content -Path $log -Value ('{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $m) -Encoding UTF8 }
-function Test-Llama { try { (Invoke-RestMethod 'http://127.0.0.1:8080/health' -TimeoutSec 5).status -eq 'ok' } catch { $false } }
+function Test-Llama { try { (Invoke-RestMethod 'http://127.0.0.1:8090/health' -TimeoutSec 5).status -eq 'ok' } catch { $false } }
 function Get-GatewayCount {
     @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine -match 'hermes' -and $_.CommandLine -match 'gateway\s+run' }).Count
 }

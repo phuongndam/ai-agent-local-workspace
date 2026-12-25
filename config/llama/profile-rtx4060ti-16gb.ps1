@@ -7,7 +7,7 @@
     Vision         = $true            # load mmproj -> image + text input
     Alias          = 'qwen4-35b-a3b'  # model name clients use
     Host           = '127.0.0.1'      # use 0.0.0.0 + ApiKeyFile to serve other machines on the LAN
-    Port           = 8080
+    Port           = 8090
     CtxSize        = 196608           # 192K tokens (<200K; model native max: 1,048,576). 400000 also works, slower
     Parallel       = 2                # 2026-12-19: 2 slots, so a Mattermost request is not stuck behind a cron job's call
     KvUnified      = $true            # one shared 192K KV pool: each slot may use the whole context (sum of both <= 192K)
@@ -18,8 +18,9 @@
     CacheTypeV     = 'q8_0'
     Ngl            = $null            # $null = let --fit decide (default: fit on)
     NCpuMoe        = $null            # $null = let --fit decide how many expert layers go to CPU RAM
-    FitTargetMiB   = 256              # VRAM margin --fit leaves free. Was 1024 while the desktop ran on this card; since 2026-12-19
-                                      # a GTX 1050 Ti drives the display, and driver 581 reports ~1.1 GB less free VRAM even when idle
+    FitTargetMiB   = 2048             # VRAM margin --fit leaves free. 256 only suits a second card driving the display (GTX 1050 Ti, 19-21/12).
+                                      # 2026-12-23: the display is back on this card and Chrome 3D work spikes to ~5.6 GB; without the margin
+                                      # generation fell to 0.1-4 tok/s. 1024 = faster when nothing else uses the GPU
     UseAllGpus     = $false           # $true: the model may also use the second card's VRAM (CUDA 12.x build for a GTX 10xx).
                                       # Tried 2026-12-19 with the GTX 1050 Ti: --fit split = prompt 46 tok/s (was 979); experts-only
                                       # on the 1050 Ti = out of VRAM, crash. Kept off; see docs\llama-tuning.md

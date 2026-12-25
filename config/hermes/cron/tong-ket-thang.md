@@ -5,3 +5,4 @@ Trong danh sách bước chỉ viết tên agent **không có @** (ai-researcher
 2. ai-sales → F:\AI-local-workspace\projects\social-growth\bao-cao\thang-<năm>-<tháng>.md: số liệu tháng so với KPI, bài và trụ nội dung hiệu quả nhất.
 3. ai-content → viết ke-hoach-1-thang.md cho tháng mới; chỉnh ke-hoach-quy.md nếu cần.
 4. ai-lead (bạn) → [XONG] báo cáo tháng tag chủ máy (tóm tắt + đường dẫn). Đổi GOAL / KPI / hướng lớn thì [CẦN DUYỆT].
+Khi báo cáo đã viết xong, ở tin [XONG] thì đính kèm bản PDF của nó theo mục "Gửi file kết quả" trong SOUL của bạn (chạy doc_to_pdf.py rồi thêm dòng MEDIA:), không chỉ ghi đường dẫn. Tin giao việc đầu tiên thì chưa có file để đính kèm.

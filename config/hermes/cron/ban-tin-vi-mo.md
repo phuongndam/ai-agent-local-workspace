@@ -25,3 +25,4 @@ Viết bản tin tiếng Việt, ngắn gọn (khoảng 80–150 dòng), vào F:
 
 Không đăng bài, không gọi lệnh posts.* hay publish.* của CMS.
 Câu trả lời cuối của bạn được đăng lên kênh ~ai-team: tiêu đề "Bản tin vĩ mô <ngày>", rồi 8–12 dòng tóm tắt, rồi đường dẫn file. Không tag ai.
+Đính kèm bản PDF của báo cáo theo mục "Gửi file kết quả" trong SOUL của bạn (chạy doc_to_pdf.py rồi thêm dòng MEDIA:), không chỉ ghi đường dẫn.

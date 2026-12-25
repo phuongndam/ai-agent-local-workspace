@@ -5,7 +5,7 @@
     Vision         = $true
     Alias          = 'qwen4-35b-a3b'
     Host           = '127.0.0.1'
-    Port           = 8080
+    Port           = 8090
     CtxSize        = 196608
     Parallel       = 1
     Batch          = 2048

@@ -25,14 +25,19 @@ function Install-Soul([string]$name, [string]$dest) {
     [IO.File]::WriteAllText($dest, $text.Replace('{{OWNER_MENTION}}', $ownerMention), (New-Object Text.UTF8Encoding $false))
 }
 
-# 1. Lead (default profile) -> local llama.cpp, 192K context, sequential work
+# 1. Lead (default profile) -> local llama.cpp, sequential work. Model name, context and thinking level come from the
+#    server's profile (config\llama\profile-*.ps1), so the agents always ask for the model that is running.
+. (Join-Path $root 'config\llama\load-profile.ps1')
+$llm = Get-LlamaProfile -Root $root
 $base = [ordered]@{
-    'model.default'                          = 'qwen4-35b-a3b'
+    'model.default'                          = $llm.Alias
     'model.provider'                         = 'custom'
-    'model.base_url'                         = 'http://127.0.0.1:8080/v1'
+    'model.base_url'                         = 'http://127.0.0.1:8090/v1'
     'model.api_key'                          = 'local-no-key'
-    'model.context_length'                   = '196608'
-    'agent.reasoning_effort'                 = 'high'     # Qwen4 chat template accepts only low/high/xhigh ("medium" -> HTTP 400 + retry)
+    'model.context_length'                   = "$($llm.CtxSize)"
+    'model.supports_vision'                  = "$([bool]$llm.Vision)".ToLower()   # Hermes cannot tell for a local model
+    'agent.image_input_mode'                 = 'native'   # pictures go to the model itself, not through a description by a helper call
+    'agent.reasoning_effort'                 = $llm.ReasoningEffort   # Qwen4's chat template accepts only low/high/xhigh ("medium" -> HTTP 400 + retry)
     'auxiliary.title_generation.model_upgrade_enabled' = 'false'  # keep the instant title; no extra model call on the one GPU slot
     # The loop guard keys a whole channel, and a human message only resets it for the bot it @mentions. With the
     # default (false) the lead's 2nd hand-off to a worker within 10 min of that worker's report was dropped as
@@ -42,18 +47,19 @@ $base = [ordered]@{
     'gateway.bot_loop_guard.max_hops'                 = '12'
     # Compress long sessions at 64K tokens instead of ~147K (75% floor of a 192K window): an operator session
     # full of UI snapshots reached 84K, and every prompt-cache miss then re-reads it at ~500 tok/s.
-    'compression.threshold_tokens'           = '65536'
+    'compression.threshold_tokens'           = "$(if ($llm.CompressAt) { $llm.CompressAt } else { 65536 })"
     'delegation.max_concurrent_children'     = '1'
     'kanban.max_in_progress'                 = '1'        # Windows default is "no cap": one GPU -> one worker
     'kanban.max_in_progress_per_profile'     = '1'
     'kanban.dispatch_interval_seconds'       = '15'
+    'cron.proactive'                         = 'false'    # Hermes 1.1 would otherwise suggest scheduled jobs in the channel
     'auxiliary.vision.provider'              = 'main'
-    'auxiliary.vision.model'                 = 'qwen4-35b-a3b'
+    'auxiliary.vision.model'                 = $llm.Alias
     'auxiliary.vision.timeout'               = '600'
     'auxiliary.compression.provider'         = 'main'
-    'auxiliary.compression.model'            = 'qwen4-35b-a3b'
+    'auxiliary.compression.model'            = $llm.Alias
     'auxiliary.title_generation.provider'    = 'main'
-    'auxiliary.title_generation.model'       = 'qwen4-35b-a3b'
+    'auxiliary.title_generation.model'       = $llm.Alias
 }
 foreach ($k in $base.Keys) { Set-Cfg 'default' $k $base[$k] }
 Install-Soul 'lead' (Join-Path $env:HERMES_HOME 'SOUL.md')
@@ -78,6 +84,18 @@ foreach ($name in 'coder', 'researcher', 'operator', 'content', 'sales') {
 # The lead only plans and hands work over: thinking "low" cut its output from ~7.4K to ~1.3K tokens per
 # hand-off with the same quality (docs\operations.md). The workers keep "high".
 Set-Cfg 'default' 'agent.reasoning_effort' 'low' | Out-Null
+# Screen control is many small steps: with "low" Muse passed 10 of 10 tasks on a mock PC, about 10 s per step (2026-12-25).
+if ($llm.Alias -like 'muse*') {
+    Set-Cfg 'operator' 'agent.reasoning_effort' 'low' | Out-Null
+    # "low" is no hard limit: one step once took 7 minutes of thinking. A named provider can send a cap with every request.
+    $prov = [ordered]@{ 'api' = $base['model.base_url']; 'api_key' = $base['model.api_key']; 'default_model' = $llm.Alias; 'extra_body.thinking_budget_tokens' = '800' }
+    foreach ($k in $prov.Keys) { Set-Cfg 'operator' "providers.local-capped.$k" $prov[$k] | Out-Null }
+    Set-Cfg 'operator' 'model.provider' 'local-capped' | Out-Null
+}
+# ai-operator may use the background actions of computer_use without asking each time (owner, 2026-12-25). Actions that take
+# over the screen ("foreground") and dangerous shell commands still ask. One entry per action: no wildcard, no --yolo.
+$cua = 'click', 'double_click', 'right_click', 'middle_click', 'drag', 'scroll', 'type', 'key', 'set_value', 'focus_app' | ForEach-Object { '"cua:{0}:background"' -f $_ }
+Set-Cfg 'operator' 'command_allowlist' ('[' + ($cua -join ',') + ']').Replace('"', '\"') | Out-Null
 foreach ($name in $descriptions.Keys) { Invoke-HermesCmd profile describe $name --text $descriptions[$name] | Out-Null }
 
 # 3. MCP servers per agent (appended once; edit runtime\hermes\profiles\<name>\config.yaml later if needed)
